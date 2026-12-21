@@ -445,6 +445,37 @@ for t in _re.findall(r'falhas\.append\(f?"([^{"]{6,})', fonte_regras):    # toda
 f1 = ["Passaporte vencido em 28.12.1982"]
 assert [x[:2] for x in passos(("RECUSAR", ""), f1, [])] == ["1)", "2)", "3)"] and "RAZÃO" in passos(("RECUSAR", ""), f1, [])[1]
 assert passos(("APROVAR", ""), [], []) == [] and "DETER" in passos(("CONFERIR", "PARECE O PROCURADO nº 1"), f1, ["CONFIRA: PARECE O PROCURADO nº 1"])[1]
+from comparacao import comparado, conferem, resolvido    # inspecao: OS DADOS CONFEREM tira o aviso (casos reais)
+assert "J" in "".join(F["misto"].values()).upper()
+im, hb = abrir("insp_foto"), abrir("insp_conferem")
+assert conferem(im) and conferem(hb) and not any(conferem(abrir(n)) for n in ("doc_14", "doc_15", "doc_03", "doc_01"))
+def preparar(foto=True):
+    s = Sessao(F)
+    s.atualizar(abrir("procurado_01"))
+    s.docs = dict(passaporte=dict(nome="Kotulak,Benjamen", sexo="M"), licenca=dict(aparencia="CABELOCURTO", estadia="1MÊS"))
+    s.rostos.foto = im.crop((301, 216, 341, 264)) if foto else abrir("doc_01").crop((301, 216, 341, 264))
+    s.cores = {c for n, c in im.crop((60, 130, 140, 205)).getcolors(20000) if n > 30} - {(25, 18, 18), (37, 27, 27), (50, 37, 37)}
+    s.rostos.nota_foto, s.rostos.medidas, s.rostos.quadros = .55, 3, 9
+    s.res = [], s.rostos.avisos(s.docs)
+    return s
+s = preparar()
+assert any("DUVIDOSA" in x for x in s.res[1]) and not s.rostos.foto_ok()
+r = s.atualizar(im)
+assert s.conferido == {"foto"} and s.rostos.foto_ok() and not any("DUVIDOSA" in x for x in r[1]) and any("O jogo confirmou" in x for x in r[1]), r
+assert any("SEXO" in x for x in r[1])                                           # so tira o que foi comparado
+assert sum("O jogo confirmou" in x for x in s.atualizar(im)[1]) == 1
+s.trocar(None)
+assert s.conferido == set() and not s.rostos.confere                          # nao passa para a proxima pessoa
+s = preparar(foto=False)
+s.atualizar(im)
+assert s.conferido == set()                                                   # outra foto: nao vale
+s = preparar()
+s.atualizar(hb)
+assert s.conferido == {"estadia"} and any("DUVIDOSA" in x for x in s.res[1]), s.conferido
+s = preparar()
+s.atualizar(abrir("doc_14"))
+assert s.conferido == set()
+assert resolvido("CONFIRA: a pessoa disse 'x', mas a licença diz estadia 1MÊS", {"estadia"}) and not resolvido("CONFIRA: a pessoa disse VISITA, mas a licença diz TRABALHO", {"estadia"})
 R = Rostos()                                      # revista limpa so depois de ver os dois lados
 for n, k in (("revista_f_costas", 0), ("revista_f_costas", 1), ("revista_f_frente", 1), ("revista_f_frente", 2)):
     R.atualizar(abrir(n))

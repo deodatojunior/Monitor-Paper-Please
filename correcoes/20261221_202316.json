@@ -1,0 +1,97 @@
+{
+ "monitor": [
+  "CONFERIR: FOTO DUVIDOSA",
+  "1) Inspecione e aponte: rosto da pessoa + foto do passaporte",
+  "2) Ouça a resposta (digitais, revista ou documento podem explicar)",
+  "3) Sem explicação: carimbe a RAZÃO e depois RECUSADO",
+  "aviso: Letras ainda não aprendidas: passaporte/nome (Kotulak,Ben?amen)",
+  "CONFIRA: FOTO DUVIDOSA. Compare rosto e foto do passaporte (cabelo, queixo, nariz, olhos). Na dúvida, aponte os dois e peça as digitais: se baterem, aprove; se não, recuse",
+  "aviso: Olhe o rosto: passaporte diz SEXO M (HOMEM)",
+  "aviso: Olhe o rosto: a licença diz CABELO CURTO. Se não bater, peça as digitais",
+  "Lidos: vacina, passaporte, licenca"
+ ],
+ "veredito": [
+  "CONFERIR",
+  "FOTO DUVIDOSA"
+ ],
+ "resultado": [
+  [],
+  [
+   "Letras ainda não aprendidas: passaporte/nome (Kotulak,Ben?amen)",
+   "CONFIRA: FOTO DUVIDOSA. Compare rosto e foto do passaporte (cabelo, queixo, nariz, olhos). Na dúvida, aponte os dois e peça as digitais: se baterem, aprove; se não, recuse",
+   "Olhe o rosto: passaporte diz SEXO M (HOMEM)",
+   "Olhe o rosto: a licença diz CABELO CURTO. Se não bater, peça as digitais"
+  ]
+ ],
+ "docs": {
+  "vacina": {
+   "nome": "BENJAMENKOTULAK",
+   "numero": "HCKN8-SJK7J",
+   "data1": "01.01.82",
+   "vacina1": "RUBÉOLA",
+   "data2": "02.01.82",
+   "vacina2": "PÓLIO",
+   "data3": "",
+   "vacina3": ""
+  },
+  "passaporte": {
+   "pais": "ANTEGRIA",
+   "nascimento": "29.05.1940",
+   "sexo": "M",
+   "cidade": "Glorian",
+   "validade": "04.05.1983",
+   "nome": "Kotulak,Ben?amen",
+   "numero": "HCKN8-SJK7J"
+  },
+  "licenca": {
+   "selo": "valido",
+   "nome": "BENJAMENKOTULAK",
+   "nacionalidade": "ANTEGRIA",
+   "numero": "HCKN8-SJK7J",
+   "motivo": "VISITA",
+   "estadia": "14DIAS",
+   "altura": "181cm",
+   "peso": "89kg",
+   "aparencia": "CABELOCURTO",
+   "validade": "29.01.1983"
+  }
+ },
+ "entrevista": [
+  "Visitar.",
+  "Ficareisócatorzedias."
+ ],
+ "foto": 0.55,
+ "revista": null,
+ "alturas": [
+  177,
+  177,
+  177,
+  180,
+  180,
+  177,
+  177,
+  177,
+  179,
+  179,
+  178,
+  179,
+  180,
+  180,
+  177,
+  177,
+  177,
+  178
+ ],
+ "procurados": {
+  "rosto": [
+   0.32,
+   0.42,
+   0.34
+  ],
+  "foto": [
+   0.28,
+   0.29,
+   0.41
+  ]
+ }
+}

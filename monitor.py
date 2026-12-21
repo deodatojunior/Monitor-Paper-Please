@@ -5,6 +5,7 @@ from coletor import nativo, dif, MESA
 from documentos import AQUI, balanca, inspecao, ler_tela, relogio
 from leitor import carregar
 import advertencia
+from comparacao import comparado, cores_rosto, resolvido, rosto_claro
 from veredito import CORES, passos, veredito
 from digitais import ler_registro
 from entrevista import Entrevista
@@ -24,6 +25,7 @@ class Sessao:
         self.tela = self.tela_foto = self.anterior = None
         self.vazia, self.ult = 0, None           # quadros seguidos sem ninguem; ultimo quadro visto
         self.papel, self.veredito = advertencia.Papel(), None
+        self.conferido, self.cores = set(), set()      # o que o jogo confirmou; cores do rosto na luz normal
         self.guardar = False                     # o monitor liga; os testes nao gravam
 
     def resumo(self):
@@ -62,6 +64,7 @@ class Sessao:
                 self.anterior = None             # saiu sem nenhum documento lido
             self.tela = self.tela_foto = self.veredito = None
             self.docs, self.pessoa, self.res = {}, quem, None
+            self.conferido, self.cores = set(), set()
             self.rostos.nova_pessoa()
             self.entrevista = Entrevista()
             self.desde = None             # quando o primeiro documento foi visto
@@ -69,6 +72,9 @@ class Sessao:
     def atualizar(self, im):
         """(falhas, avisos), ou None se nao ha ninguem na cabine."""
         if inspecao(im):
+            self.conferido |= comparado(im, self.fonte, self.rostos.foto, self.cores, self.docs)
+            self.rostos.confere = "foto" in self.conferido
+            self.res = self.filtrar(self.res)
             return self.res
         quem, peso = self.quem(im), balanca(im, self.fonte)[1]
         self.trocar(quem)
@@ -79,6 +85,8 @@ class Sessao:
         for n, campos in ler_tela(im, self.fonte).items():
             self.docs.setdefault(n, {}).update(campos)
         self.tela = im
+        if rosto_cabine(im):
+            self.cores = cores_rosto(im)
         if foto_passaporte(im) and rosto_cabine(im):
             self.tela_foto = im
         self.rostos.atualizar(im)
@@ -98,8 +106,16 @@ class Sessao:
         if self.rostos.contra >= 2:
             falhas.insert(0, "CONTRABANDO na revista: há um objeto preso ao corpo. Recuse (ou detenha, se o botão aparecer)")
             avisos = [x for x in avisos if not x.startswith("REVISTE")]
-        self.res = falhas, avisos + self.rostos.avisos(self.docs) + self.entrevista.avisos(self.docs)
+        self.res = self.filtrar((falhas, avisos + self.rostos.avisos(self.docs) + self.entrevista.avisos(self.docs)))
         return self.res
+
+    def filtrar(self, res):
+        """Tira os avisos que o proprio jogo ja respondeu com OS DADOS CONFEREM."""
+        if not res or not self.conferido:
+            return res
+        avisos = [x for x in res[1] if not resolvido(x, self.conferido) and not x.startswith("O jogo confirmou")]
+        nomes = dict(foto="foto", sexo="sexo", aparencia="aparência", altura="altura", motivo="motivo", estadia="estadia")
+        return res[0], avisos + ["O jogo confirmou que confere: " + ", ".join(nomes[n] for n in nomes if n in self.conferido)]
 
 
 NOMES = {"passaporte": "PASSAPORTE", "vacina": "CARTÃO DE VACINAÇÃO", "identidade": "IDENTIDADE", "visto": "VISTO DE TRABALHO",
@@ -252,7 +268,7 @@ def main(segundos=None):
                     falta, urgente = faltando(s, time.time())
                     lin = ["FALHA: " + x for x in falhas] + [x if x.startswith(ATENCAO) else "aviso: " + x for x in avisos]
                     revistar = any(x.startswith(ATENCAO) for x in avisos)
-                    if not inspecao(im):
+                    if not inspecao(im) or s.conferido:
                         s.veredito = veredito(s, falhas, avisos, falta, urgente, cobertos(s.docs))
                     if s.veredito:
                         topo2.config(text=": ".join(s.veredito), bg=CORES[s.veredito[0]])

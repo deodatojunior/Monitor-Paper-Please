@@ -3,7 +3,7 @@ from regras import exigidos
 
 CORES = {"DETER": "#aa2222", "RECUSAR": "#aa2222", "CONFERIR": "#9a6a00", "FALTA LER": "#3a4a66", "APROVAR": "#227744"}
 OLHAR = ("Olhe o rosto", "Altura:")               # so o jogador pode responder
-NEUTRO = ("Digitais: os 5", "Nome alternativo confirmado", "Revista: igual", "Revista limpa")
+NEUTRO = ("O jogo confirmou", "Digitais: os 5", "Nome alternativo confirmado", "Revista: igual", "Revista limpa")
 LICENCA = ("aparencia", "motivo", "estadia", "altura")
 
 
@@ -73,7 +73,7 @@ PARES = [
     ("Visto de trabalho vencido", "validade do visto de trabalho + " + HOJE),
     ("Garantia de asilo vencida", "validade da garantia + " + HOJE),
     ("Autorização diplomática não dá", "países da autorização + regra dos diplomatas no livro"),
-    ("CONTRABANDO", "o objeto na foto da revista + a regra no livro"),
+    ("CONTRABANDO", "o objeto na foto da revista + a regra 'Contrabandos e armas são proibidos'"),
     ("ROSTO DIFERENTE", "rosto da pessoa + foto do passaporte"), ("FOTO DUVIDOSA", "rosto da pessoa + foto do passaporte"),
     ("rosto pouco parecido", "rosto da pessoa + foto da garantia de asilo"),
     ("REVISTE", "peso no documento + balança"), ("digitais", "digitais colhidas + digitais do registro"),
@@ -118,5 +118,7 @@ def passos(v, falhas, avisos):
     if v[0] == "DETER" or "PROCURADO" in v[1]:
         return [l1, "2) Se for mesmo, use DETER", "   Sem o botão: carimbe a RAZÃO e depois RECUSADO"]
     if v[0] == "CONFERIR":
+        if "FOTO" in par.upper():
+            return [l1, "2) Se der OS DADOS CONFEREM, este aviso some sozinho", "3) Se der discrepância, peça as digitais. Sem explicação: RAZÃO e depois RECUSADO"]
         return [l1, "2) Ouça a resposta (digitais, revista ou documento podem explicar)", "3) Sem explicação: carimbe a RAZÃO e depois RECUSADO"]
     return [l1, "2) Carimbe a RAZÃO", "3) Carimbe RECUSADO"]

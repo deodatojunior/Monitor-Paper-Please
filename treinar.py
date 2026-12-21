@@ -99,6 +99,7 @@ for c, t in dict(sobrenome="POIRIER,", prenome="FREDERIC", distrito="DISTRITOALT
     campo("ident_04", "identidade", c, t)
 for c, t in dict(sobrenome="OBETKOFF,", prenome="TINA", distrito="DISTRITOBURNTON").items():
     campo("identidade_bku", "identidade", c, t)
+A.append(("insp_foto", (224, 265, 301, 276), (56, 45, 45), "misto", "Kotulak,Benjamen"))   # tela escurecida da inspecao
 for cap, y, t in (("demerito_sexo", 290, "Passaporte:Sexoinválido(a)"), ("demerito_descricao", 250, "Lic.deAcesso:Descriçãoinválido(a)")):
     A.append((cap, (290, y, 462, y + 10), (90, 85, 89), "misto", t))
 # paginas de paises do livro de regras

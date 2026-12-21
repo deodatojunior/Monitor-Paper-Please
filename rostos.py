@@ -291,6 +291,7 @@ class Rostos:
         self.foto = self.ultima = None
         self.nota_foto, self.medidas, self.proc, self.cabelo, self.rev = -1, 0, {}, None, None
         self.sexo_rev = self.lateral = None
+        self.confere = False                     # o jogo disse que rosto e foto conferem
         self.lados, self.lado_ant = [], None     # lados do corpo vistos sem objeto
         self.quadros = 0                         # leituras com foto e rosto (a cabeca balanca: a nota varia por quadro)
         self.contra = 0                          # leituras seguidas com objeto na revista
@@ -368,7 +369,7 @@ class Rostos:
             self.nota_foto = max(self.nota_foto, parece_foto(self.foto, cena))
 
     def foto_ok(self):
-        return self.medidas >= 1 and self.nota_foto >= FOTO_OK
+        return self.confere or self.medidas >= 1 and self.nota_foto >= FOTO_OK
 
     def revista_limpa(self):
         """Viu os dois lados do corpo sem objeto."""
