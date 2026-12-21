@@ -1,0 +1,102 @@
+{
+ "monitor": [
+  "CONFERIR: a licença diz CABELO CURTO ANELADO, mas o rosto não",
+  "parece",
+  "1) Inspecione e aponte: aparência na licença + rosto da pessoa",
+  "2) Ouça a resposta (digitais, revista ou documento podem explicar)",
+  "3) Sem explicação: carimbe a RAZÃO e depois RECUSADO",
+  "CONFIRA: a licença diz CABELO CURTO ANELADO, mas o rosto não parece. Peça as digitais: se baterem, aprove; se não,",
+  "recuse  •  Letras ainda não aprendidas: vacina/nome (?ERALDINEFRANCHEVSKA)  •  Olhe o rosto: passaporte diz SEXO F",
+  "(MULHER)  •  Lidos: visto, vacina, passaporte, licenca"
+ ],
+ "veredito": [
+  "CONFERIR",
+  "a licença diz CABELO CURTO ANELADO, mas o rosto não parece"
+ ],
+ "resultado": [
+  [],
+  [
+   "Letras ainda não aprendidas: vacina/nome (?ERALDINEFRANCHEVSKA)",
+   "Olhe o rosto: passaporte diz SEXO F (MULHER)",
+   "CONFIRA: a licença diz CABELO CURTO ANELADO, mas o rosto não parece. Peça as digitais: se baterem, aprove; se não, recuse"
+  ]
+ ],
+ "docs": {
+  "visto": {
+   "selo": "valido",
+   "validade": "01.08.1983",
+   "nome": "GERALDINEFRANCHEVSKA",
+   "ramo": "MANUFATURA"
+  },
+  "vacina": {
+   "nome": "?ERALDINEFRANCHEVSKA",
+   "numero": "AXCLD-96R41",
+   "data1": "17.02.82",
+   "vacina1": "SARAMPO",
+   "data2": "18.02.82",
+   "vacina2": "HEP-B",
+   "data3": "20.02.82",
+   "vacina3": "PÓLIO"
+  },
+  "passaporte": {
+   "pais": "FED.UNIDA",
+   "nascimento": "09.02.1947",
+   "sexo": "F",
+   "cidade": "GrãoRapid",
+   "validade": "27.10.1984",
+   "nome": "Franchevska,Geraldine",
+   "numero": "AXCLD-96R41"
+  },
+  "licenca": {
+   "selo": "valido",
+   "nome": "GERALDINEFRANCHEVSKA",
+   "nacionalidade": "FED.UNIDA",
+   "numero": "AXCLD-96R41",
+   "motivo": "TRABALHO",
+   "estadia": "6MESES",
+   "altura": "172cm",
+   "peso": "60kg",
+   "aparencia": "CABELOCURTOANELADO",
+   "validade": "26.01.1983"
+  }
+ },
+ "entrevista": [
+  "planejotrabalhar.",
+  "Vouficarmeioano."
+ ],
+ "foto": 0.78,
+ "revista": null,
+ "alturas": [
+  180,
+  180,
+  180,
+  183,
+  183,
+  181,
+  180,
+  180,
+  180,
+  181,
+  180,
+  180,
+  180,
+  181,
+  183,
+  183,
+  183,
+  181,
+  180
+ ],
+ "procurados": {
+  "rosto": [
+   0.6,
+   0.35,
+   0.44
+  ],
+  "foto": [
+   0.27,
+   0.35,
+   0.51
+  ]
+ }
+}

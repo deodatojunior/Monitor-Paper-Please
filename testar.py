@@ -529,6 +529,20 @@ fa, av = verificar(DM, date(1983, 1, 4), "")
 s = Sessao(F)
 s.docs = DM
 assert veredito(s, fa, av, None, False, [])[1].startswith("Garantia de asilo vencida em 14.12.1982"), fa
+im = abrir("cabelo_anelado")                      # caso real: Geraldine Franchevska
+assert ler_tela(im, F)["vacina"]["nome"] == "GERALDINEFRANCHEVSKA"      # nome comprido comeca antes da caixa antiga
+LG = dict(aparencia="CABELOCURTOANELADO", altura="172cm")
+s = Sessao(F)
+s.atualizar(im)
+s.docs["licenca"] = dict(LG)
+s.rostos.ultima = None
+r = s.atualizar(abrir("cabelo_anelado"))
+assert s.docs["licenca"]["aparencia"] == LG["aparencia"] and s.rostos.lateral, "a regra do cabelo precisa ter rodado"
+assert not any("não parece" in x for x in r[1]) and any("CABELO CURTO ANELADO. Se não bater" in x for x in r[1]), r
+from comparacao import comparado, cores_rosto
+co = cores_rosto(im)
+assert comparado(abrir("insp_anelado"), F, None, co, dict(licenca=LG)) == {"aparencia"}
+assert comparado(abrir("insp_altura_anelado"), F, None, co, dict(licenca=LG)) == {"altura"}
 im = abrir("asilo_vencido")                       # caso real: o vencimento ficou escondido atras de tres falhas de nome
 assert advertencia.ler_papel(abrir("demerito_vencimento"), F)[1] == "Garantia de Asilo: Vencimento inválido(a)"
 f3 = ["Nome fora do registro de digitais: passaporte, vacina ANA. O registro", "Garantia de asilo vencida em 14.12.1982"]

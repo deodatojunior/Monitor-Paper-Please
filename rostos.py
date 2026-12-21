@@ -438,7 +438,8 @@ class Rostos:
             ruim = c is not None and (ap.startswith("CALVO") and c > .75 or ap.startswith("CABELO") and c < .1)
             if l and "COMPRIDO" in ap and max(l) <= 8:
                 ruim = True                   # caso real: o jogo multou "Descricao invalida"
-            if l and "CURTO" in ap and sum(v >= 10 for v in l) >= 3:
+            # anelado e ondulado armam para os lados: a largura nao diz o comprimento (o jogo confirmou um caso)
+            if l and "CURTO" in ap and "ANELADO" not in ap and "ONDULADO" not in ap and sum(v >= 10 for v in l) >= 3:
                 ruim = True
             if provado:
                 pass                          # digitais ja confirmaram a pessoa
