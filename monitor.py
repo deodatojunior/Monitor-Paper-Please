@@ -6,14 +6,14 @@ from documentos import AQUI, balanca, inspecao, ler_tela, relogio
 from leitor import carregar
 import advertencia
 from comparacao import comparado, cores_rosto, resolvido, rosto_claro
-from veredito import CORES, passos, veredito
+from painel import CH_V, L_V, Painel, caber, montar
+from veredito import passos, veredito
 from digitais import ler_registro
 from entrevista import Entrevista
 from rostos import Rostos, foto_passaporte, rosto_cabine
 from regras import REVISTAR, exigidos, nomes_docs, verificar
 
 ATENCAO = (REVISTAR, "CONFIRA")     # avisos que deixam a janela amarela
-TITULO = "MONITOR   (arraste | F8 mostra/oculta | F9 marca erro | X fecha)"
 
 
 class Sessao:
@@ -200,54 +200,31 @@ def marcar_erro(im, s, texto, pasta=os.path.join(AQUI, "correcoes")):
 
 
 def main(segundos=None):
-    import tkinter as tk
-    j = tk.Tk()
-    j.title("Monitor")
-    j.overrideredirect(True)
-    j.attributes("-topmost", True)
-    j.configure(bg="#1a1212")
-    j.geometry("+1130+190")
-    topo = tk.Label(j, text=TITULO, bg="#3a2a2a", fg="#ccbbbb", font=("Consolas", 9))
-    topo.pack(fill="x")
-    topo2 = tk.Label(j, text="", bg="#1a1212", fg="white", font=("Consolas", 14, "bold"), justify="left", anchor="w", wraplength=520, padx=8, pady=4)
-    topo2.pack(fill="x")
-    corpo = tk.Label(j, text="Aguardando a mesa parar...", bg="#1a1212", fg="#eeeeee", font=("Consolas", 11), justify="left", anchor="w", wraplength=520, padx=8, pady=6)
-    corpo.pack(fill="both")
-    fechar = tk.Label(topo, text=" X ", bg="#882222", fg="white", font=("Consolas", 9))
-    fechar.place(relx=1, rely=0, anchor="ne")
-    fechar.bind("<Button-1>", lambda e: j.destroy())
-    pos = {}
-    topo.bind("<Button-1>", lambda e: pos.update(x=e.x, y=e.y))
-    topo.bind("<B1-Motion>", lambda e: j.geometry(f"+{e.x_root - pos['x']}+{e.y_root - pos['y']}"))
-    j.update()
-    u = ctypes.windll.user32
-    u.GetParent.restype = ctypes.c_void_p
-    h = ctypes.c_void_p(u.GetParent(ctypes.c_void_p(j.winfo_id())) or j.winfo_id())
-    u.SetWindowLongW(h, -20, u.GetWindowLongW(h, -20) | 0x08000000)  # nao rouba o foco do jogo
-
-    s, est = Sessao(carregar()), {"ant": None, "f8": False, "f9": False, "vis": True, "adv": None}
+    s = Sessao(carregar())
     s.guardar = True
+    est = {"ant": None, "f8": False, "f9": False, "adv": None}
+    t = Painel(lambda: t.raiz.destroy())
+    t.mostrar("Aguardando a mesa parar...")
+    u = ctypes.windll.user32
 
     def tecla():
         ap = bool(u.GetAsyncKeyState(0x77) & 0x8000)
         if ap and not est["f8"]:
-            est["vis"] = not est["vis"]
-            j.deiconify() if est["vis"] else j.withdraw()
+            t.alternar()
         est["f8"] = ap
         ap = bool(u.GetAsyncKeyState(0x78) & 0x8000)
         if ap and not est["f9"]:
             try:
-                marcar_erro(nativo(capturar()), s, topo2.cget("text") + "\n" + corpo.cget("text"))
-                aviso, cor = "ERRO MARCADO: tela guardada em correcoes", "#227744"
-            except (RuntimeError, OSError) as e:
-                aviso, cor = f"NÃO GUARDEI: {e}", "#882222"
-            topo.config(text=aviso, bg=cor)
-            j.after(2500, lambda: topo.config(text=TITULO, bg="#3a2a2a"))
+                marcar_erro(nativo(capturar()), s, t.texto())
+                t.recado("MARCADO", True)
+            except (RuntimeError, OSError):
+                t.recado("NÃO\nGUARDEI", False)
         est["f9"] = ap
-        j.after(50, tecla)
+        t.raiz.after(50, tecla)
 
     def ciclo():
         try:
+            t.posicionar()
             im = nativo(capturar())
             mesa = im.crop(MESA)
             s.ouvir(im)
@@ -260,37 +237,34 @@ def main(segundos=None):
             if saiu or (est["ant"] is not None and dif(mesa, est["ant"]) < .002):
                 r = s.atualizar(im)
                 if r is None:
-                    adv = est["adv"] and time.time() - est["adv"][1] < 60 and est["adv"][0]
-                    topo2.config(text="ADVERTÊNCIA RECEBIDA" if adv else "", bg="#aa2222" if adv else "#1a1212")
-                    corpo.config(text=adv or "Aguardando a próxima pessoa...", fg="#ff7766" if adv else "#aaaaaa")
+                    if est["adv"] and time.time() - est["adv"][1] < 60:
+                        cab, *resto = est["adv"][0].split("\n")
+                        t.mostrar(caber([cab], CH_V, L_V), "\n".join(resto), "", "RECUSAR")
+                    else:
+                        t.mostrar("Aguardando a próxima pessoa...")
                 else:
                     falhas, avisos = r
                     falta, urgente = faltando(s, time.time())
-                    lin = ["FALHA: " + x for x in falhas] + [x if x.startswith(ATENCAO) else "aviso: " + x for x in avisos]
-                    revistar = any(x.startswith(ATENCAO) for x in avisos)
+                    cob = cobertos(s.docs)
                     if not inspecao(im) or s.conferido:
-                        s.veredito = veredito(s, falhas, avisos, falta, urgente, cobertos(s.docs))
-                    if s.veredito:
-                        topo2.config(text=": ".join(s.veredito), bg=CORES[s.veredito[0]])
-                    lin.append("Lidos: " + (", ".join(n for n in s.docs if n != "registro") or "nenhum"))
-                    if cobertos(s.docs):
-                        lin.append("Coberto (descubra p/ conferir): " + ", ".join(cobertos(s.docs)))
-                    if falta:
-                        lin.insert(0 if urgente else len(lin), falta)
-                    lin = passos(s.veredito, falhas, avisos) + lin
-                    corpo.config(text="\n".join(lin), fg="#ff7766" if falhas or urgente else "#ffcc66" if revistar else "#eeeeee")
+                        s.veredito = veredito(s, falhas, avisos, falta, urgente, cob)
+                    atencao = any(x.startswith(ATENCAO) for x in avisos)
+                    textos = montar(s.veredito, passos(s.veredito, falhas, avisos), falhas, avisos, falta, urgente,
+                                    [n for n in s.docs if n != "registro"], cob)
+                    t.mostrar(*textos, s.veredito[0] if s.veredito else None,
+                              "#ff9988" if falhas or urgente else "#ffcc66" if atencao else "#eeeeee")
                     if not inspecao(im) and ("passaporte" not in s.docs or "pais" not in s.docs["passaporte"] or any("Letras" in a for a in avisos)):
                         guardar_amostra(im, est)
             est["ant"] = mesa
         except RuntimeError as e:
-            corpo.config(text=str(e), fg="#ffcc66")
-        j.after(600, ciclo)
+            t.mostrar(str(e))
+        t.raiz.after(600, ciclo)
 
     tecla()
     ciclo()
     if segundos:
-        j.after(int(segundos * 1000), lambda: (print("[" + topo2.cget("text") + "]\n" + corpo.cget("text")), j.destroy()))
-    j.mainloop()
+        t.raiz.after(int(segundos * 1000), lambda: (print(t.texto()), t.raiz.destroy()))
+    t.raiz.mainloop()
 
 
 if __name__ == "__main__":
