@@ -97,12 +97,12 @@ def ler_registro(im, fonte, candidatos=()):
     if not p or p[0] + 165 > im.width or p[1] + 32 > im.height:
         return None
     tinta, papel, _ = REGISTRO
-    if not {c for _, c in im.crop((p[0], p[1] + 10, p[0] + 160, p[1] + 30)).getcolors(2000)} <= papel | {tinta}:
+    if not {c for _, c in im.crop((p[0], p[1] + 10, p[0] + 160, p[1] + 31)).getcolors(2000)} <= papel | {tinta}:
         return None
     q, out = im.load(), []
-    for y, topo, extra in ((8, 12, ()), (19, 22, (NENHUM,))):
+    for y, topo, extra in ((9, 12, ()), (20, 22, (NENHUM,))):     # 11 fileiras: cabe a perna do g, j, p, q, y
         apagadas = [k for k in range(6) if not any(q[p[0] + x, p[1] + topo + k] == tinta for x in range(24))]
-        t = ler(im, (p[0] + 48, p[1] + y, p[0] + 160, p[1] + y + 10), tinta, "misto", fonte).lower()
+        t = ler(im, (p[0] + 48, p[1] + y, p[0] + 160, p[1] + y + 11), tinta, "misto", fonte).lower()
         if not apagadas and t and "?" not in t:
             out.append(t)
             continue

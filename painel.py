@@ -2,7 +2,7 @@
 import ctypes, textwrap
 from ctypes import wintypes
 from captura import janela
-from veredito import CORES
+from veredito import CORES, curto, ordenar
 
 X, Y, LARG, ALTO = 720, 104, 1094, 262           # sobre o mapa, a direita da cabine: livra megafone, relogio e pontuacao
 BOTAO = 130                                       # largura dos botoes
@@ -36,7 +36,7 @@ def montar(veredito, passos, falhas, avisos, falta, urgente, lidos, cobertos):
     if len(cima) > L_T:                           # raro: encurta cada passo para nenhum sumir
         cima = [textwrap.shorten(x, CH_T, placeholder="...") for x in linhas]
     cima = "\n".join(cima[:L_T])
-    fortes = ["FALHA: " + x for x in falhas] + [x for x in avisos if x.startswith(("CONFIRA", "REVISTE"))]
+    fortes = ["FALHA: " + curto(x) for x in ordenar(falhas)] + [x for x in avisos if x.startswith(("CONFIRA", "REVISTE"))]
     leves = [x for x in avisos if x not in fortes]
     if not cima:                                  # sem passos: aproveita a barra de cima para o que falta
         cima = caber([falta or ""] + (["Descubra: " + ", ".join(cobertos)] if cobertos else []) + leves[:2], CH_T, L_T)

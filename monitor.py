@@ -5,8 +5,8 @@ from coletor import nativo, dif, MESA
 from documentos import AQUI, balanca, inspecao, ler_tela, relogio
 from leitor import carregar
 import advertencia
-from comparacao import comparado, cores_rosto, resolvido, rosto_claro
-from painel import CH_V, L_V, Painel, caber, montar
+from comparacao import comparado, cores_rosto, nome_registro, resolvido, rosto_claro
+from painel import CH_T, CH_V, L_T, L_V, Painel, caber, montar
 from veredito import passos, veredito
 from digitais import ler_registro
 from entrevista import Entrevista
@@ -74,6 +74,10 @@ class Sessao:
         """(falhas, avisos), ou None se nao ha ninguem na cabine."""
         if inspecao(im):
             self.conferido |= comparado(im, self.fonte, self.rostos.foto, self.cores, self.docs)
+            n = nome_registro(im, self.fonte)
+            if n and self.res:                    # o jogo confirmou o nome: vale mais que a minha leitura
+                self.docs.setdefault("registro", {})["confirmado"] = n
+                self.res = [x for x in self.res[0] if not (x.startswith("Nome fora do registro") and n.upper() in x)], self.res[1]
             self.rostos.confere = "foto" in self.conferido
             self.res = self.filtrar(self.res)
             return self.res
@@ -255,7 +259,7 @@ def main(segundos=None):
                 if r is None:
                     if est["adv"] and time.time() - est["adv"][1] < 60:
                         cab, *resto = est["adv"][0].split("\n")
-                        t.mostrar(caber([cab], CH_V, L_V), "\n".join(resto), "", "RECUSAR")
+                        t.mostrar(caber([cab], CH_V, L_V), caber(resto, CH_T, L_T), "", "RECUSAR")
                     else:
                         t.mostrar("Aguardando a próxima pessoa...")
                 else:
@@ -263,7 +267,7 @@ def main(segundos=None):
                     guardar_corpo(im, s)
                     falta, urgente = faltando(s, time.time())
                     cob = cobertos(s.docs)
-                    if not inspecao(im) or s.conferido:
+                    if not inspecao(im) or s.conferido or s.docs.get("registro", {}).get("confirmado"):
                         s.veredito = veredito(s, falhas, avisos, falta, urgente, cob)
                     atencao = any(x.startswith(ATENCAO) for x in avisos)
                     textos = montar(s.veredito, passos(s.veredito, falhas, avisos), falhas, avisos, falta, urgente,

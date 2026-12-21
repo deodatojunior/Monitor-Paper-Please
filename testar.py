@@ -515,6 +515,42 @@ for _ in range(3):
     guardar_corpo(abrir("contrabando_01"), s, tmp)
 assert s.rostos.sexo_certo is None and len(os.listdir(tmp)) == 1, os.listdir(tmp)
 shutil.rmtree(tmp)
+r = ler_registro(abrir("registro_g"), F)          # caso real: a perna do g era cortada e virava "maanuch"
+assert r == dict(nome="magnuchvendinski", alt=""), r
+assert ler_tela(abrir("revista_sexo_errado"), F)["passaporte"]["nome"].lower() == "surridge,ashley"      # perna do g e do y
+assert ler_tela(abrir("fala_182836_011"), F)["passaporte"]["nome"].lower() == "repkin,yuriy"
+t = ler_tela(abrir("ident_novas"), F)
+assert t["identidade"]["sobrenome"] == "ZWEGAT," and t["vacina"]["nome"] == "PETREZWEGAT", t
+assert not any("Letras" in x for x in verificar(t, None, "")[1])
+from datetime import date                         # caso inteiro do Magnuch: o vencimento e o motivo principal
+DM = dict(passaporte=dict(nome="Vendinski,Magnuch"), vacina=dict(nome="MAGNUCHVENDINSKI"), registro=dict(nome="outrapessoa", alt="", digitais="iguais"),
+          asilo=dict(prenome="MAGNUCH", sobrenome="VENDINSKI", validade="14.12.1982"))
+fa, av = verificar(DM, date(1983, 1, 4), "")
+s = Sessao(F)
+s.docs = DM
+assert veredito(s, fa, av, None, False, [])[1].startswith("Garantia de asilo vencida em 14.12.1982"), fa
+im = abrir("asilo_vencido")                       # caso real: o vencimento ficou escondido atras de tres falhas de nome
+assert advertencia.ler_papel(abrir("demerito_vencimento"), F)[1] == "Garantia de Asilo: Vencimento inválido(a)"
+f3 = ["Nome fora do registro de digitais: passaporte, vacina ANA. O registro", "Garantia de asilo vencida em 14.12.1982"]
+v = ver(falhas=f3)
+assert v == ("RECUSAR", "Garantia de asilo vencida em 14.12.1982 (e mais 1)"), v
+p3 = passos(v, f3, [])
+assert "validade da garantia" in p3[0] and "Nome fora do registro" in p3[3], p3
+x = montar(v, p3, f3, [], None, False, ["vacina"], [])
+assert "vencida em 14.12.1982" in x[0] and "Nome fora" in x[1] and x[2].index("vencida") < x[2].index("Nome fora"), x
+D0 = dict(passaporte=dict(nome="Vendinski,Magnuch"), vacina=dict(nome="MAGNUCHVENDINSKI"))
+fa, av = verificar(dict(D0, registro=dict(nome="maanuchvendinski", alt="", digitais="iguais")), None, "")
+assert fa == [] and any(x.startswith("CONFIRA: nome no registro") for x in av), (fa, av)
+fa, av = verificar(dict(D0, registro=dict(nome="outrapessoa", alt="", digitais="iguais")), None, "")
+assert len(fa) == 1 and "passaporte, vacina MAGNUCHVENDINSKI" in fa[0], fa
+from comparacao import nome_registro
+im = abrir("insp_registro")
+assert nome_registro(im, F) == "magnuchvendinski" and nome_registro(abrir("insp_foto"), F) == ""
+s = Sessao(F)                                     # se a leitura falhar, o OS DADOS CONFEREM do jogo derruba a falha
+s.docs = dict(vacina=dict(nome="MAGNUCHVENDINSKI"), registro=dict(nome="outrapessoa", alt=""))
+s.res = verificar(s.docs, None, "")
+assert len(s.res[0]) == 1
+assert s.atualizar(im)[0] == [] and verificar(s.docs, None, "")[0] == []
 R = Rostos()                                      # revista limpa so depois de ver os dois lados
 for n, k in (("revista_f_costas", 0), ("revista_f_costas", 1), ("revista_f_frente", 1), ("revista_f_frente", 2)):
     R.atualizar(abrir(n))

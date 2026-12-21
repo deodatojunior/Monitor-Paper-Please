@@ -28,6 +28,10 @@ def ler_papel(im, fonte):
     t = linha(im, (p[0] - 2, p[1] + 27, min(p[0] + 170, im.width), p[1] + 37), fonte)
     if sum(c.isalpha() for c in t) < 6 or t.count("?") * 3 > len(t):
         return None
+    if p[1] + 46 <= im.height:                    # motivo comprido continua na segunda linha
+        t2 = linha(im, (p[0] - 2, p[1] + 36, min(p[0] + 170, im.width), p[1] + 46), fonte)
+        if sum(c.isalpha() for c in t2) >= 3 and t2.count("?") * 3 <= len(t2):
+            t += " " + t2
     return p, (t[0].upper() + t[1:]).rstrip(". ")
 
 

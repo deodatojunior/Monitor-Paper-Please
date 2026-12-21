@@ -51,7 +51,7 @@ T_DIP = (122, 128, 141)
 # Documentos achados pelos cantos/desenhos (sem depender do idioma). Coordenadas a partir do canto do documento.
 CANTOS = {
     "impor": dict(doc="passaporte", pais="IMPOR", tam=(130, 162), tinta=TINTA, papel={P_PASS, CINZA}, tipo="misto", campos={
-        "nome": (6, 84, 120, 93), "nascimento": (68, 96, 118, 103), "sexo": (68, 105, 118, 111),
+        "nome": (6, 84, 120, 94), "nascimento": (68, 96, 118, 103), "sexo": (68, 105, 118, 111),
         "cidade": (68, 112, 118, 121), "validade": (68, 121, 118, 127), "numero": (60, 145, 121, 152, "caps")}),
     "obristao": dict(doc="passaporte", pais="OBRISTÃO", tam=(130, 162), tinta=P_PASS, papel={CINZA}, tipo="misto", campos={
         "nome": (6, 97, 126, 106, "misto", TINTA, {P_PASS}), "nascimento": (26, 110, 80, 117), "sexo": (26, 119, 80, 125),

@@ -15,6 +15,11 @@ def curto(t):
     return t
 
 
+def ordenar(falhas):
+    """Primeiro o que e certo (data, selo, cidade, numero); por ultimo o nome, que depende de digitais e da minha leitura."""
+    return sorted(falhas, key=lambda x: (not x.startswith(("CONTRABANDO", "Sexo errado")), x.startswith("Nome")))
+
+
 def veredito(s, falhas, avisos, falta, urgente, cobertos):
     """(nivel, frase)."""
     if not s.docs:
@@ -27,7 +32,7 @@ def veredito(s, falhas, avisos, falta, urgente, cobertos):
     if proc:
         return "CONFERIR", curto(proc[0]) + ". Se for, DETER"
     # nome diferente sozinho pode ser nome alternativo: so o registro de digitais decide
-    certas = [x for x in falhas if not x.startswith("Nome diferente:") or R.get("digitais") == "diferentes"]
+    certas = [x for x in ordenar(falhas) if not x.startswith("Nome diferente:") or R.get("digitais") == "diferentes"]
     if certas:
         return "RECUSAR", curto(certas[0]) + (f" (e mais {len(certas) - 1})" if len(certas) > 1 else "")
     if s.rostos.dedos and sum(v < .9 for v in s.rostos.dedos) >= 3:
@@ -77,6 +82,7 @@ PARES = [
     ("CONTRABANDO", "o objeto na foto da revista + a regra 'Contrabandos e armas são proibidos'"),
     ("ROSTO DIFERENTE", "rosto da pessoa + foto do passaporte"), ("FOTO DUVIDOSA", "rosto da pessoa + foto do passaporte"),
     ("rosto pouco parecido", "rosto da pessoa + foto da garantia de asilo"),
+    ("nome no registro", "nome no documento + nome no registro de digitais"),
     ("REVISTE", "peso no documento + balança"), ("digitais", "digitais colhidas + digitais do registro"),
     ("a pessoa disse", "resposta no áudio transcrito + campo da licença"),
     ("a licença diz", "aparência na licença + rosto da pessoa"),
@@ -108,6 +114,7 @@ def passos(v, falhas, avisos):
     """Linhas com a ordem certa. O jogo so aceita bem a recusa depois de achar o motivo e carimbar a razao."""
     if not v or v[0] not in ("RECUSAR", "CONFERIR", "DETER"):
         return []
+    falhas = ordenar(falhas)
     graves = [x for x in falhas if v[0] != "RECUSAR" or not x.startswith("Nome diferente:")] or list(falhas)
     fila = graves + [x for x in avisos if x.startswith(("CONFIRA", "REVISTE"))]
     if "PROCURADO" in v[1]:
@@ -122,4 +129,5 @@ def passos(v, falhas, avisos):
         if "FOTO" in par.upper():
             return [l1, "2) Se der OS DADOS CONFEREM, este aviso some sozinho", "3) Se der discrepância, peça as digitais. Sem explicação: RAZÃO e depois RECUSADO"]
         return [l1, "2) Ouça a resposta (digitais, revista ou documento podem explicar)", "3) Sem explicação: carimbe a RAZÃO e depois RECUSADO"]
-    return [l1, "2) Carimbe a RAZÃO", "3) Carimbe RECUSADO"]
+    outras = "; ".join(curto(x) for x in graves[1:])
+    return [l1, "2) Carimbe a RAZÃO", "3) Carimbe RECUSADO"] + ([f"Falhas também: {outras}"] if outras else [])

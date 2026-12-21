@@ -102,6 +102,8 @@ for c, t in dict(sobrenome="OBETKOFF,", prenome="TINA", distrito="DISTRITOBURNTO
 A.append(("insp_foto", (224, 265, 301, 276), (56, 45, 45), "misto", "Kotulak,Benjamen"))   # tela escurecida da inspecao
 for cap, y, t in (("demerito_sexo", 290, "Passaporte:Sexoinválido(a)"), ("demerito_descricao", 250, "Lic.deAcesso:Descriçãoinválido(a)")):
     A.append((cap, (290, y, 462, y + 10), (90, 85, 89), "misto", t))
+campo("ident_novas", "identidade", "sobrenome", "ZWEGAT,")       # Z e W, caso real (Petre Zwegat)
+campo("ident_novas", "identidade", "prenome", "PETRE")
 # paginas de paises do livro de regras
 for cap, x0, x1, y, nomes in [
     ("livro_antegria", 326, 420, 202, ["SãoMarmero", "Glorian", "Perdiz"]),

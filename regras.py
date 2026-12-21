@@ -73,11 +73,16 @@ def verificar(docs, hoje, peso):
     nomes = nomes_docs(docs)
     docs_n = list(nomes)
     R = docs.get("registro", {})
-    aceitos = [x for x in (R.get("nome"), R.get("alt")) if x]
+    aceitos = [x for x in (R.get("nome"), R.get("alt"), R.get("confirmado")) if x]
     fora = [a for a in docs_n if aceitos and not any(igual(nomes[a], x) for x in aceitos)]
     dif = any(difere(nomes[a], nomes[b]) for i, a in enumerate(docs_n) for b in docs_n[i + 1:])
-    for a in fora:
-        falhas.append(f"Nome fora do registro de digitais: {a} {nomes[a].upper()}. " +
+    # todos os documentos dizem o mesmo e o registro quase o mesmo: mais facil eu ter lido errado do que ser falsificacao
+    perto = fora and len(fora) == len(docs_n) and len({nomes[a].upper() for a in fora}) == 1 and \
+        difflib.get_close_matches(nomes[fora[0]].upper(), [x.upper() for x in aceitos], 1, .85)
+    if perto:
+        avisos.append(f"CONFIRA: nome no registro. Li {perto[0]}, mas os documentos dizem {nomes[fora[0]].upper()}. Compare os dois")
+    elif fora:
+        falhas.append(f"Nome fora do registro de digitais: {', '.join(fora)} {' / '.join(dict.fromkeys(nomes[a].upper() for a in fora))}. " +
                       (f"O registro só aceita {' ou '.join(x.upper() for x in aceitos)}" if R.get("alt") else "O registro diz que não há nome alternativo")
                       + ": aponte e recuse ou detenha")
     # nome alternativo no registro + digitais certas: a diferenca de nome esta explicada

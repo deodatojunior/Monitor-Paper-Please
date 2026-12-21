@@ -1,0 +1,98 @@
+{
+ "motivo": "Garantia de Asilo: Vencimento",
+ "veredito": [
+  "RECUSAR",
+  "Nome fora do registro de digitais: passaporte MAGNUCHVENDINSKI (e mais 3)"
+ ],
+ "resultado": [
+  [
+   "Nome fora do registro de digitais: passaporte MAGNUCHVENDINSKI. O registro diz que não há nome alternativo: aponte e recuse ou detenha",
+   "Nome fora do registro de digitais: vacina MAGNUCHVENDINSKI. O registro diz que não há nome alternativo: aponte e recuse ou detenha",
+   "Nome fora do registro de digitais: garantia de asilo MAGNUCHVENDINSKI. O registro diz que não há nome alternativo: aponte e recuse ou detenha",
+   "Garantia de asilo vencida em 14.12.1982"
+  ],
+  [
+   "Digitais: os 5 dedos parecem iguais aos da garantia de asilo",
+   "Digitais: os 5 dedos parecem iguais ao registro. Se o nome no registro também bater, foto e descrição diferentes NÃO são motivo para recusar",
+   "Olhe o rosto: passaporte diz SEXO M (HOMEM)"
+  ]
+ ],
+ "docs": {
+  "vacina": {
+   "nome": "MAGNUCHVENDINSKI",
+   "numero": "EV3WX-VNPGH",
+   "data1": "27.08.82",
+   "vacina1": "CÓLERA",
+   "data2": "29.08.82",
+   "vacina2": "PÓLIO",
+   "data3": "",
+   "vacina3": ""
+  },
+  "registro": {
+   "nome": "maanuchvendinski",
+   "alt": "",
+   "digitais": "iguais"
+  },
+  "passaporte": {
+   "pais": "OBRISTÃO",
+   "nome": "Vendinski,Magnuch",
+   "nascimento": "28.11.1940",
+   "sexo": "M",
+   "cidade": "Lorndaz",
+   "validade": "12.05.1983",
+   "numero": "EV3WX-VNPGH"
+  },
+  "asilo": {
+   "prenome": "MAGNUCH",
+   "sobrenome": "VENDINSKI",
+   "pais": "OBRISTÃO",
+   "numero": "EV3WX-VNPGH",
+   "nascimento": "28.11.1940",
+   "altura": "178cm",
+   "peso": "90kg",
+   "validade": "14.12.1982",
+   "selo": "valido"
+  }
+ },
+ "entrevista": [
+  "Venhoatrásdeasilopol?tico.",
+  null
+ ],
+ "foto": 0.76,
+ "revista": null,
+ "alturas": [
+  181,
+  178,
+  178,
+  178,
+  181,
+  181,
+  180,
+  178,
+  178,
+  178,
+  180,
+  181,
+  179,
+  178,
+  178,
+  179,
+  181,
+  179,
+  178,
+  179,
+  180
+ ],
+ "procurados": {
+  "rosto": [
+   0.36,
+   0.4,
+   0.51
+  ],
+  "foto": [
+   0.46,
+   0.44,
+   0.24
+  ]
+ }
+}

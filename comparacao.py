@@ -3,6 +3,7 @@ Na inspecao tudo escurece, menos os dois itens escolhidos: quem mantem a cor ori
 import os
 from PIL import Image
 from documentos import AQUI, DOCS, achar
+from digitais import REGISTRO
 from leitor import TINTA, ler
 from rostos import CABINE, FUNDO, bin_foto
 
@@ -32,9 +33,22 @@ def rosto_claro(im, cores):
 def campo_claro(im, tinta, tipo, fonte):
     """Texto do unico campo que ficou com a cor original; '' se nao ha ou se e um documento inteiro."""
     c = im.crop((178, 104, im.width, im.height))
-    cx = Image.frombytes("L", c.size, bytes(255 if v == tinta else 0 for v in c.get_flattened_data())).getbbox()
-    if not cx or cx[3] - cx[1] > 12:
+    m = Image.frombytes("L", c.size, bytes(255 if v == tinta else 0 for v in c.get_flattened_data()))
+    # o balao da selecao pega uma lasca da linha de baixo: fica so a faixa de fileiras com altura de letra
+    faixas, ini = [], None
+    for y in range(c.height + 1):
+        tem = y < c.height and m.crop((0, y, c.width, y + 1)).getbbox()
+        if tem and ini is None:
+            ini = y
+        elif not tem and ini is not None:
+            faixas.append((ini, y))
+            ini = None
+    faixas = [f for f in faixas if f[1] - f[0] >= 5]
+    if len(faixas) != 1 or faixas[0][1] - faixas[0][0] > 12:
         return ""
+    y0, y1 = faixas[0]
+    x = m.crop((0, y0, c.width, y1)).getbbox()
+    cx = x[0], y0, x[2], y1
     return ler(im, (cx[0] + 178, cx[1] + 104, cx[2] + 178, cx[3] + 104), tinta, tipo, fonte)
 
 
@@ -54,6 +68,11 @@ def comparado(im, fonte, foto, cores, docs):
     if rosto and campo_claro(im, TINTA, "misto", fonte) in ("M", "F"):
         out.add("sexo")
     return out
+
+
+def nome_registro(im, fonte):
+    """Nome do registro de digitais que o jogo acabou de dizer que confere com um documento, ou ''."""
+    return campo_claro(im, REGISTRO[0], "misto", fonte).lower() if conferem(im) else ""
 
 
 def resolvido(t, ok):
