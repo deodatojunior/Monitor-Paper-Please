@@ -1,0 +1,250 @@
+"""Monitor de documentos para Papers, Please. So le a tela do jogo."""
+import ctypes, json, os, sys, time
+from captura import capturar
+from coletor import nativo, dif, MESA
+from documentos import AQUI, balanca, inspecao, ler_tela, relogio
+from leitor import carregar
+from digitais import ler_registro
+from entrevista import Entrevista
+from rostos import Rostos, foto_passaporte, rosto_cabine
+from regras import REVISTAR, exigidos, nomes_docs, verificar
+
+ATENCAO = (REVISTAR, "CONFIRA")     # avisos que deixam a janela amarela
+TITULO = "MONITOR   (arraste | F8 mostra/oculta | F9 marca erro | X fecha)"
+
+
+class Sessao:
+    """Acumula o que foi lido da pessoa atual, mesmo que os papeis se cubram."""
+
+    def __init__(self, fonte):
+        self.fonte, self.docs, self.pessoa, self.res = fonte, {}, None, None
+        self.rostos, self.entrevista, self.desde = Rostos(), Entrevista(), None
+        self.tela = self.tela_foto = self.anterior = None
+        self.guardar = False                     # o monitor liga; os testes nao gravam
+
+    def resumo(self):
+        """O que se sabe da pessoa atual, para guardar junto com um erro marcado."""
+        return dict(resultado=self.res, docs=self.docs, entrevista=[self.entrevista.motivo, self.entrevista.estadia],
+                    foto=round(self.rostos.nota_foto, 2), revista=self.rostos.rev,
+                    alturas=[round(h) for h in self.rostos.alturas],
+                    procurados=dict(rosto=[round(v, 2) for v in self.rostos.proc.values()],
+                                    foto=[round(v, 2) for v in self.rostos.proc_foto.values()]))
+
+    def ouvir(self, im):
+        """Le os baloes; pode ser chamado com a mesa em movimento."""
+        if inspecao(im):
+            return
+        self.trocar(balanca(im, self.fonte)[0])
+        if self.pessoa:
+            self.entrevista.ouvir(im, self.fonte)
+
+    def trocar(self, quem):
+        if quem != self.pessoa:
+            if self.docs and self.tela:
+                self.anterior = self.tela, self.resumo(), self.tela_foto
+                if self.guardar:
+                    guardar_ultima(self.anterior)
+            self.tela = self.tela_foto = None
+            self.docs, self.pessoa, self.res = {}, quem, None
+            self.rostos.nova_pessoa()
+            self.entrevista = Entrevista()
+            self.desde = None             # quando o primeiro documento foi visto
+
+    def atualizar(self, im):
+        """(falhas, avisos), ou None se nao ha ninguem na cabine."""
+        if inspecao(im):
+            return self.res
+        quem, peso = balanca(im, self.fonte)
+        self.trocar(quem)
+        if not quem:
+            return None
+        for n, campos in ler_tela(im, self.fonte).items():
+            self.docs.setdefault(n, {}).update(campos)
+        self.tela = im
+        if foto_passaporte(im) and rosto_cabine(im):
+            self.tela_foto = im
+        self.rostos.atualizar(im)
+        reg = ler_registro(im, self.fonte, nomes_docs(self.docs).values())
+        if reg:
+            r = self.docs.setdefault("registro", {})
+            if "nome" in reg:
+                r.pop("ilegivel", None)
+            if "nome" in reg or "nome" not in r:
+                r.update(reg)
+        if "registro" in self.docs and self.rostos.dedos:
+            self.docs["registro"]["digitais"] = "iguais" if min(self.rostos.dedos) >= .9 else "diferentes"
+        self.entrevista.ouvir(im, self.fonte)
+        falhas, avisos = verificar(self.docs, relogio(im, self.fonte), peso)
+        if self.rostos.contra >= 2:
+            falhas.insert(0, "CONTRABANDO na revista: há um objeto preso ao corpo. Recuse (ou detenha, se o botão aparecer)")
+            avisos = [x for x in avisos if not x.startswith("REVISTE")]
+        self.res = falhas, avisos + self.rostos.avisos(self.docs) + self.entrevista.avisos(self.docs)
+        return self.res
+
+
+NOMES = {"passaporte": "PASSAPORTE", "vacina": "CARTÃO DE VACINAÇÃO", "identidade": "IDENTIDADE", "visto": "VISTO DE TRABALHO",
+         "licenca": "LICENÇA DE ENTRADA", "diplomatica": "AUTORIZAÇÃO DIPLOMÁTICA", "asilo": "GARANTIA DE ASILO"}
+# regra do livro para apontar na inspecao (visto no jogo: a pessoa entregou a licenca depois disso)
+REGRA = {"passaporte": "Aplicante deve ter um passaporte", "vacina": "Aplicante deve estar vacinado contra Pólio",
+         "identidade": "Cidadão deve apresentar Identidade", "visto": "Trabalhador deve ter Visto de Trabalho",
+         "licenca": "Estrangeiro deve ter Licença de Acesso", "diplomatica": "Diplomata deve ter autorização",
+         "asilo": "Requerente de asilo deve ter a garantia"}
+ESPERA = 10     # segundos com o primeiro documento aberto antes de tratar a falta como falha
+
+
+def faltando(s, agora):
+    """(linha ou None, urgente). O monitor so enxerga o que ja foi aberto na mesa."""
+    if not s.docs:
+        return None, False
+    if s.desde is None:
+        s.desde = agora
+    ids = [n for n in exigidos(s.docs) if n not in s.docs]
+    f = [NOMES[n] for n in ids]
+    if not f:
+        return None, False
+    if agora - s.desde < ESPERA:
+        return "Ainda falta abrir: " + ", ".join(f), False
+    extra = " (diplomata usa autorização; asilo usa garantia)" if "LICENÇA DE ENTRADA" in f else ""
+    return f"FALHA: FALTA {', '.join(f)}{extra}.\n  1) Está no balcão? Abra na mesa.\n  2) Não está? Inspecione e aponte a regra: {'; '.join(REGRA[n] for n in ids)}.\n  3) Só recuse se a pessoa não entregar", True
+
+
+def cobertos(docs):
+    """Campos importantes de documentos ja vistos que ainda nao foram lidos."""
+    chave = {"passaporte": ("nome", "numero", "nascimento", "cidade", "validade"),
+             "vacina": ("nome", "numero", "vacina1", "data1", "vacina2", "data2", "vacina3", "data3"),
+             "identidade": ("sobrenome", "prenome", "nascimento", "peso"),
+             "diplomatica": ("nome", "numero", "pais", "acesso1", "acesso2", "acesso3"),
+             "visto": ("nome", "validade", "selo"),
+             "asilo": ("prenome", "sobrenome", "numero", "pais", "nascimento", "peso", "validade", "selo"),
+             "licenca": ("nome", "numero", "nacionalidade", "peso", "validade", "selo")}
+    return [f"{n}/{c}" for n, d in docs.items() for c in chave.get(n, ()) if c not in d]
+
+
+def guardar_amostra(im, estado):
+    """Guarda telas com algo que o leitor ainda nao conhece (maximo 60)."""
+    pasta = os.path.join(AQUI, "amostras")
+    os.makedirs(pasta, exist_ok=True)
+    mesa = im.crop(MESA)
+    if len(os.listdir(pasta)) < 60 and (estado.get("m") is None or dif(mesa, estado["m"]) > .02):
+        im.save(os.path.join(pasta, time.strftime("%Y%m%d_%H%M%S.png")))
+        estado["m"] = mesa
+
+
+def guardar_ultima(anterior, pasta=os.path.join(AQUI, "ultimas"), maximo=12):
+    """Guarda sozinho a ultima tela de cada pessoa (e a que mostra a foto), para investigar uma advertencia depois."""
+    os.makedirs(pasta, exist_ok=True)
+    nome = os.path.join(pasta, time.strftime("%Y%m%d_%H%M%S"))
+    tela, resumo, foto = anterior
+    tela.save(nome + ".png")
+    if foto and foto is not tela:
+        foto.save(nome + "_foto.png")
+    with open(nome + ".json", "w", encoding="utf-8") as f:
+        json.dump(resumo, f, ensure_ascii=False, indent=1)
+    for velho in sorted(x for x in os.listdir(pasta) if x.endswith(".json"))[:-maximo]:
+        for fim in (".json", ".png", "_foto.png"):
+            alvo = os.path.join(pasta, velho[:-5] + fim)
+            if os.path.exists(alvo):
+                os.remove(alvo)
+
+
+def marcar_erro(im, s, texto, pasta=os.path.join(AQUI, "correcoes")):
+    """F9: guarda a tela, o que foi lido e o que o monitor dizia, para corrigir depois."""
+    os.makedirs(pasta, exist_ok=True)
+    nome = os.path.join(pasta, time.strftime("%Y%m%d_%H%M%S"))
+    im.save(nome + ".png")
+    d = dict(monitor=texto.split("\n"), **s.resumo())
+    if not s.docs and s.anterior:                 # a pessoa ja saiu: guarda a ultima tela dela
+        s.anterior[0].save(nome + "_anterior.png")
+        if s.anterior[2]:
+            s.anterior[2].save(nome + "_foto.png")
+        d["anterior"] = s.anterior[1]
+    with open(nome + ".json", "w", encoding="utf-8") as f:
+        json.dump(d, f, ensure_ascii=False, indent=1)
+    return nome
+
+
+def main(segundos=None):
+    import tkinter as tk
+    j = tk.Tk()
+    j.title("Monitor")
+    j.overrideredirect(True)
+    j.attributes("-topmost", True)
+    j.configure(bg="#1a1212")
+    j.geometry("+1130+190")
+    topo = tk.Label(j, text=TITULO, bg="#3a2a2a", fg="#ccbbbb", font=("Consolas", 9))
+    topo.pack(fill="x")
+    corpo = tk.Label(j, text="Aguardando a mesa parar...", bg="#1a1212", fg="#eeeeee", font=("Consolas", 11), justify="left", anchor="w", wraplength=520, padx=8, pady=6)
+    corpo.pack(fill="both")
+    fechar = tk.Label(topo, text=" X ", bg="#882222", fg="white", font=("Consolas", 9))
+    fechar.place(relx=1, rely=0, anchor="ne")
+    fechar.bind("<Button-1>", lambda e: j.destroy())
+    pos = {}
+    topo.bind("<Button-1>", lambda e: pos.update(x=e.x, y=e.y))
+    topo.bind("<B1-Motion>", lambda e: j.geometry(f"+{e.x_root - pos['x']}+{e.y_root - pos['y']}"))
+    j.update()
+    u = ctypes.windll.user32
+    u.GetParent.restype = ctypes.c_void_p
+    h = ctypes.c_void_p(u.GetParent(ctypes.c_void_p(j.winfo_id())) or j.winfo_id())
+    u.SetWindowLongW(h, -20, u.GetWindowLongW(h, -20) | 0x08000000)  # nao rouba o foco do jogo
+
+    s, est = Sessao(carregar()), {"ant": None, "f8": False, "f9": False, "vis": True}
+    s.guardar = True
+
+    def tecla():
+        ap = bool(u.GetAsyncKeyState(0x77) & 0x8000)
+        if ap and not est["f8"]:
+            est["vis"] = not est["vis"]
+            j.deiconify() if est["vis"] else j.withdraw()
+        est["f8"] = ap
+        ap = bool(u.GetAsyncKeyState(0x78) & 0x8000)
+        if ap and not est["f9"]:
+            try:
+                marcar_erro(nativo(capturar()), s, corpo.cget("text"))
+                aviso, cor = "ERRO MARCADO: tela guardada em correcoes", "#227744"
+            except (RuntimeError, OSError) as e:
+                aviso, cor = f"NÃO GUARDEI: {e}", "#882222"
+            topo.config(text=aviso, bg=cor)
+            j.after(2500, lambda: topo.config(text=TITULO, bg="#3a2a2a"))
+        est["f9"] = ap
+        j.after(50, tecla)
+
+    def ciclo():
+        try:
+            im = nativo(capturar())
+            mesa = im.crop(MESA)
+            s.ouvir(im)
+            # so le com a mesa parada, para nao pegar documento em movimento
+            saiu = not inspecao(im) and not balanca(im, s.fonte)[0]
+            if saiu or (est["ant"] is not None and dif(mesa, est["ant"]) < .002):
+                r = s.atualizar(im)
+                if r is None:
+                    corpo.config(text="Aguardando a próxima pessoa...", fg="#aaaaaa")
+                else:
+                    falhas, avisos = r
+                    falta, urgente = faltando(s, time.time())
+                    lin = ["FALHA: " + x for x in falhas] + [x if x.startswith(ATENCAO) else "aviso: " + x for x in avisos]
+                    revistar = any(x.startswith(ATENCAO) for x in avisos)
+                    if not falhas and not revistar and not urgente:
+                        lin.insert(0, "Nenhuma falha no que li até agora" if s.docs else "Abra os documentos na mesa")
+                    lin.append("Lidos: " + (", ".join(n for n in s.docs if n != "registro") or "nenhum"))
+                    if cobertos(s.docs):
+                        lin.append("Coberto (descubra p/ conferir): " + ", ".join(cobertos(s.docs)))
+                    if falta:
+                        lin.insert(0 if urgente else len(lin), falta)
+                    corpo.config(text="\n".join(lin), fg="#ff7766" if falhas or urgente else "#ffcc66" if revistar else "#eeeeee")
+                    if not inspecao(im) and ("passaporte" not in s.docs or "pais" not in s.docs["passaporte"] or any("Letras" in a for a in avisos)):
+                        guardar_amostra(im, est)
+            est["ant"] = mesa
+        except RuntimeError as e:
+            corpo.config(text=str(e), fg="#ffcc66")
+        j.after(600, ciclo)
+
+    tecla()
+    ciclo()
+    if segundos:
+        j.after(int(segundos * 1000), lambda: (print(corpo.cget("text")), j.destroy()))
+    j.mainloop()
+
+
+if __name__ == "__main__":
+    main(float(sys.argv[1]) if len(sys.argv) > 1 else None)

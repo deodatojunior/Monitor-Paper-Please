@@ -1,0 +1,389 @@
+"""Testes com capturas reais e com falhas montadas a partir delas."""
+import glob
+import os
+from PIL import Image
+from documentos import *
+from regras import igual, verificar
+from coletor import nativo
+from monitor import Sessao, cobertos
+
+F = carregar()
+P_VISTO = (233, 199, 211)
+abrir = lambda n: Image.open(f"capturas/{n}.png").convert("RGB")
+
+
+def rodar(im):
+    return verificar(ler_tela(im, F), relogio(im, F), balanca(im, F)[1])
+
+
+for f in sorted(glob.glob("capturas/doc_*.png")):
+    im = Image.open(f).convert("RGB")
+    print(f[-6:-4], "INSPECAO" if inspecao(im) else (str(relogio(im, F)), balanca(im, F)[1], ler_tela(im, F), rodar(im)))
+
+POLIO = "Vacina de pólio vencida: 23.03.76 (vale 3 anos)"
+vazia = nativo(abrir("01"))
+assert not inspecao(vazia) and balanca(vazia, F)[0] == ()
+assert inspecao(abrir("doc_11")) and inspecao(abrir("doc_03"))
+assert rodar(abrir("doc_01"))[0] == [POLIO]
+assert rodar(abrir("doc_10"))[0] == [POLIO]
+
+im = abrir("doc_01")                              # validade recebe o ano de nascimento
+im.paste(im.crop((401, 219, 459, 227)), (401, 243))
+assert "Passaporte vencido em 03.01.1958" in rodar(im)[0], rodar(im)
+im = abrir("doc_01")                              # troca um caractere do numero (7 -> 9)
+s = segmentos(im, (341, 268, 402, 277), TINTA)
+a, b = s[0], s[-1]
+im.paste(im.crop((341 + b[0], 268, 341 + b[1], 277)), (341 + a[0], 268))
+assert any("Número diferente" in x for x in rodar(im)[0]), rodar(im)
+im = abrir("doc_01")                              # polio trocada por tetano
+im.paste(im.crop((262, 232, 318, 243)), (262, 244))
+assert "Cartão sem vacina contra pólio" in rodar(im)[0], rodar(im)
+d = ler_tela(abrir("doc_10"), F)
+d["identidade"].update(peso="70kg", nascimento="04.01.1958", prenome="MARINA")
+d["passaporte"] = ler_tela(abrir("doc_01"), F)["passaporte"]
+r = verificar(d, relogio(abrir("doc_10"), F), "63")[0]
+assert sum(x.startswith(("Nascimento", "Nome")) for x in r) == 3, r
+im = abrir("rep_01")
+d = ler_tela(im, F)
+assert d["passaporte"] == dict(pais="REPUBLIA", nome="Samborski,Josef", nascimento="05.07.1944", sexo="M",
+                               cidade="Bostan", validade="27.10.1984", numero="UR3V4-84CW3"), d
+f, a = rodar(im)
+print("rep_01", f, a, d["licenca"])
+assert f and all("Nome diferente" in x and "LOSEFSAMBORSKI" in x for x in f), f
+assert "peso" not in d["licenca"]                 # cursor em cima do campo: nao le
+assert ler_tela(abrir("novo_01"), F)["licenca"]["peso"] == "70kg"
+assert all("LOSEFSAMBORSKI" in x for x in rodar(abrir("novo_01"))[0]) and rodar(abrir("novo_01"))[0]
+d["licenca"].update(peso="70kg", nome="JOSEFSAMBORSKI", nacionalidade="OBRISTAN", validade="03.01.1983", numero="UR3V4-84CW8")
+d["passaporte"]["cidade"] = "GrestinLeste"
+f, a = verificar(d, relogio(im, F), "85")
+assert len(f) == 4 and any("REVISTE" in x for x in a) and any("Cidade" in x for x in f) and any("Licença vencida" in x for x in f), f
+im = abrir("uf_01")
+p = ler_tela(im, F)["passaporte"]
+assert (p["pais"], p["nome"], p["numero"], p["cidade"]) == ("FED.UNIDA", "Novoska,Lisa", "VFW3B-SJ88H", "Shingleton"), p
+assert rodar(im)[0] == [] and rodar(abrir("uf_02"))[0] == [], (rodar(im), rodar(abrir("uf_02")))
+d = ler_tela(abrir("doc_10"), F)
+assert d["identidade"]["distrito"] == "DISTRITOGENNISTORA"
+d["identidade"]["distrito"] = "DISTRITOGENNISTARA"
+assert any("Distrito inexistente" in x for x in verificar(d, None, "")[0])
+from regras import exigidos
+assert "identidade" in exigidos(ler_tela(abrir("doc_10"), F)) and "licenca" in exigidos(ler_tela(abrir("uf_01"), F))
+from regras import CIDADES                         # o leitor le todas as cidades nas paginas do livro
+for cap, pais in (("antegria","ANTEGRIA"), ("impor","IMPOR"), ("kolechia","KOLECHIA"), ("obristao","OBRISTÃO"),
+                  ("fedunida","FED.UNIDA"), ("arstotzka","ARSTOTZKA")):
+    lidas = {ler(abrir("livro_" + cap), (326, 202+9*i, 420, 211+9*i), TINTA, "misto", F).upper() for i in range(3)}
+    assert lidas == CIDADES[pais], (pais, lidas)
+im = abrir("visto_01")
+d = ler_tela(im, F)
+assert d["visto"].pop("selo") == "valido"
+assert d["visto"] == dict(nome="ALEXANDERKNAPIK", ramo="OPERARIADO", validade="01.08.1983"), d
+assert rodar(im) == ([], []), rodar(im)
+d["visto"]["validade"] = "03.01.1983"
+d["licenca"] = dict(nome="ALEXANDERKNAPIC", motivo="TRABALHO")
+f = verificar(d, relogio(im, F), "")[0]
+assert len(f) == 2 and "Visto de trabalho vencido em 03.01.1983" in f and "visto" in exigidos(d), f
+s = Sessao(F)                                     # trabalhador com todos os documentos
+for n in ("visto_01", "visto_03", "visto_04"):
+    s.atualizar(abrir(n))
+r = s.atualizar(abrir("visto_02"))
+assert set(exigidos(s.docs)) == set(s.docs) == {"passaporte", "vacina", "licenca", "visto"} and r[0] == [] and not any(x.startswith("CONFIRA") for x in r[1]), (r, s.docs)
+s = Sessao(F)
+for n in ("kol_02", "kol_01", "kol_03"):
+    r = s.atualizar(abrir(n))
+p = s.docs["passaporte"]
+assert (p["pais"], p["nome"], p["numero"], p["cidade"]) == ("KOLECHIA", "Staszewski,Rafal", "44LLE-AG2Q5", "Yurkópolis"), p
+assert r[0] == [] and not any(x.startswith("CONFIRA") for x in r[1]) and balanca(abrir("kol_01"), F)[1] == "100" and cobertos(s.docs) == [], (r, balanca(abrir("kol_01"), F), cobertos(s.docs))
+s = Sessao(F)                                     # Impor, pessoa real com peso divergente
+for n in ("impor_01", "impor_02"):
+    r = s.atualizar(abrir(n))
+assert s.docs["passaporte"] == dict(pais="IMPOR", nome="Watovna,Sara", nascimento="05.07.1959", sexo="F",
+                                    cidade="Haihan", validade="20.08.1983", numero="VBJ9C-5XAER"), s.docs
+v = dict(s.docs, licenca=dict(peso="57kg"))        # peso pede revista, mas nao e motivo de recusa
+f, a = verificar(v, relogio(abrir("impor_01"), F), "60")
+assert f == [] and len(a) == 1 and a[0].startswith("REVISTE"), (f, a)
+# telas montadas com imagens de referencia da internet (nao vistas ainda no jogo)
+p = ler_tela(abrir("sint_obristao"), F)["passaporte"]
+assert p == dict(pais="OBRISTÃO", nome="Giglielo,Tekla", nascimento="31.12.1940", sexo="M", cidade="Mergerous",
+                 validade="09.04.1984", numero="5MXPF-RKBLM"), p
+assert ler_tela(abrir("sint_antegria"), F)["passaporte"]["pais"] == "ANTEGRIA"
+d = ler_tela(abrir("diplomata_impor"), F)         # caso real: Aaron Luing
+assert d["diplomatica"] == dict(pais="IMPOR", nome="AARONLUING", numero="66U01-F1XMJ", acesso1="ARSTOTZKA,ANTEGRIA", acesso2="",
+                                acesso3="", selo="valido"), d
+d["passaporte"] = dict(pais="IMPOR", numero="66U01-F1XMJ", nome="Luing,Aaron")
+assert verificar(d, None, "")[0] == [], verificar(d, None, "")
+ileg = dict(d, diplomatica=dict(d["diplomatica"], numero="????????????"))   # ilegivel avisa, mas nunca acusa
+assert verificar(ileg, None, "")[0] == [] and any("não aprendidas" in x for x in verificar(ileg, None, "")[1])
+d["passaporte"].update(numero="66U01-F1XMA", nome="Luing,Adam")
+d["diplomatica"].update(acesso1="IMPOR,KOLECHIA,")
+f = verificar(d, None, "")[0]
+assert len(f) == 3 and "diplomatica" in exigidos(d) and "licenca" not in exigidos(d), f
+im = abrir("vac_longa")                           # nome comprido nao pode ser cortado
+assert ler_tela(im, F)["vacina"]["nome"] == "CARTERJOHANNESSON"
+assert rodar(im) == (["Vacina de pólio vencida: 24.05.73 (vale 3 anos)"], []), rodar(im)
+s = Sessao(F)
+for n in ("vac_longa", "ident_02"):
+    r = s.atualizar(abrir(n))
+assert r == (["Vacina de pólio vencida: 24.05.73 (vale 3 anos)"], []) and s.docs["identidade"]["peso"] == "82kg", (r, s.docs)
+im = abrir("visto_01")                            # selo adulterado e selo apagado
+SV = selos.ONDE["visto"]["selo"]
+pts = [(x, y) for y in range(140, 200) for x in range(380, 520) if im.getpixel((x, y)) in SV]
+x, y = pts[len(pts) // 2]
+for dx in range(3):
+    im.putpixel((x + dx, y), P_VISTO)
+assert ler_tela(im, F)["visto"]["selo"] == "falso" and "Selo falso" in rodar(im)[0][0]
+for q in pts:
+    im.putpixel(q, P_VISTO)
+assert ler_tela(im, F)["visto"]["selo"] == "ausente"
+from rostos import foto_passaporte, meia_cena, parece_foto, parece_procurado, revista
+pessoas = [(foto_passaporte(abrir(a)), meia_cena(abrir(b))) for a, b in
+           (("doc_01", "doc_01"), ("rep_01", "novo_01"), ("kol_01", "kol_01"), ("uf_01", "uf_02"))]
+for i, (ft, cena) in enumerate(pessoas):
+    assert parece_foto(ft, cena) >= .55, i
+    for j, (_, outra) in enumerate(pessoas):
+        assert i == j or parece_foto(ft, outra) < .45, (i, j)
+assert revista(abrir("revista_m_frente")) == ("M", 0) == revista(abrir("revista_m_costas"))
+im = abrir("revista_f_frente")
+assert revista(im) == ("F", 0) and revista(abrir("revista_f_costas")) == ("F", 0)
+im.paste((80, 70, 49), (370, 200, 380, 206))      # objeto simulado
+assert revista(im)[0] == "F" and revista(im)[1] > 12
+assert rodar(abrir("ident_03")) == (["Nascimento diferente: passaporte 04.01.1934 x identidade 16.02.1930"], [])
+assert rodar(abrir("uf_03"))[0] == ["Cidade Tsunkeido não pertence a FED.UNIDA"]
+from digitais import *
+im = abrir("digitais_02")
+dc, dr = dedos(im, M_COLHIDA, COLHIDA), dedos(im, M_REGISTRO, REGISTRO)
+assert min(comparar(dc, dr)) >= .9
+for i in range(5):                                # dedo trocado (simulado) tem de ser apontado
+    for j in range(5):
+        assert i == j or iguais(dc[i], dr[j]) < .9, (i, j)
+from monitor import Sessao
+assert any("5 dedos parecem iguais" in x for x in Sessao(F).atualizar(im)[1])
+assert any("arraste a tirinha" in x for x in Sessao(F).atualizar(abrir("digitais_01"))[1])
+assert ler_tela(abrir("digitais_01"), F)["licenca"]["nacionalidade"] == "OBRISTÃO"
+im = abrir("licenca_sem_selo")                    # caso real: o jogo deu "Licenca de Acesso Falsa"
+assert ler_tela(im, F)["licenca"]["selo"] == "ausente" and "Falta o selo: licença" in rodar(im)[0]
+from documentos import MARCAS, achar
+n = 0
+for f in sorted(glob.glob("capturas/*.png")):     # licencas reais com o selo adulterado
+    im = Image.open(f).convert("RGB")
+    p = im.size == (570, 320) and achar(im, MARCAS["licenca"])
+    if not p or selos.conferir(im, "licenca", p) != "valido":
+        continue
+    a, S = selos.ONDE["licenca"]["area"], selos.ONDE["licenca"]["selo"]
+    cx = (max(a[0] + p[0], 0), max(a[1] + p[1], 0), a[2] + p[0], a[3] + p[1])
+    pts = [(x, y) for y in range(cx[1], cx[3]) for x in range(cx[0], cx[2]) if im.getpixel((x, y)) in S]
+    x, y = pts[len(pts) // 2]
+    for d in range(3):
+        im.putpixel((x + d, y), (215, 233, 210))
+    v = selos.conferir(im, "licenca", p)
+    assert v in ("falso", None), f
+    n += v == "falso"
+print("selos de licenca adulterados e acusados:", n)
+assert n
+im = abrir("peso_98")                             # erro marcado com F9: lia ?8
+assert balanca(im, F)[1] == "98" and not any("peso" in x for x in rodar(im)[1])
+r = Sessao(F).atualizar(abrir("peso_98"))   # caso real: multa por "Descricao invalida"
+assert any(x.startswith("CONFIRA: a licença diz CABELO COMPRIDO") for x in r[1]), r
+from rostos import CABINE, cabelo_lateral, legivel
+assert max(cabelo_lateral(abrir("doc_01").crop(CABINE))) >= 10      # cabelo comprido de verdade
+assert [legivel(x) for x in ("CABELOCOMCOQUE", "CABELOCURTOLISO", "CABELOPRETO", "CALVO")] == ["CABELO COM COQUE", "CABELO CURTO LISO", "CABELO PRETO", "CALVO"]
+assert ler_tela(abrir("kol_8"), F)["passaporte"]["numero"] == "89WW1-W1RFR"
+from rostos import Rostos, cartaz
+R = Rostos()                                      # cartaz com duas paginas
+pg1, pg2 = cartaz(abrir("licenca_sem_selo")), cartaz(abrir("procurado_01"))
+assert len(pg1) == len(pg2) == 3
+for pg in (pg1, pg2, pg1, {2: pg2[2]}):
+    R.ver_cartaz(pg)
+assert len(R.paginas) == 2 and len(R.paginas[1]) == 3
+cena = meia_cena(abrir("doc_01"))                 # procurado simulado na pagina que nao esta a vista
+R.ver_cartaz({1: foto_passaporte(abrir("doc_01")).resize((32, 39), Image.BOX)})
+R.ver_cartaz(pg2)
+R.atualizar(abrir("doc_01"))
+assert any("PROCURADO nº 1" in x and "outra página" in x for x in R.avisos({})), R.avisos({})
+from rostos import binario, foto_no_cartaz, rosto_cabine
+im = abrir("procurado_01")                        # caso real: Jakub Sochorovski e o 1o da pagina
+notas = [(foto_no_cartaz(foto_passaporte(im), w), parece_procurado(w, binario(rosto_cabine(im)))) for _, w in sorted(cartaz(im).items())]
+assert notas[0][0] >= .7 and notas[0][1] >= .6 and all(a < .6 and b < .6 for a, b in notas[1:]), notas
+r = Sessao(F).atualizar(im)[1]
+assert sum("PROCURADO" in x for x in r) == 1 and any("PROCURADO nº 1" in x for x in r), r
+def altura(*nomes):                               # tres leituras, como no monitor
+    s = Sessao(F)
+    for n in nomes * 3:
+        r = s.atualizar(abrir(n))
+    return [x for x in r[1] if "ltura" in x or "ALTURA" in x]
+assert "192 cm na licença" in altura("altura_errada")[0] and altura("altura_errada")[0].startswith("CONFIRA")   # caso real
+assert altura("altura_194") == altura("peso_98") == altura("procurado_01") == altura("rep_01", "novo_01") == []
+from entrevista import Entrevista, combina, dias, motivo, respostas
+assert respostas(abrir("trans_1"), F) == [("motivo", "planejotrabalhar."), ("estadia", "Ficomeioano.")] or \
+    [t.lower() for _, t in respostas(abrir("trans_1"), F)] == ["planejotrabalhar.", "ficomeioano."]
+assert [t for _, t in respostas(abrir("fala_182836_095"), F)] == ["Estoudepassagem.", "Ficoduassemanas."]
+assert all(combina(dias(a), dias(b)) for a, b in (("Vouficaroitosemanas.", "2MESES"), ("Ficomeioano.", "6MESES"),
+           ("Vouficaratéamanhã.", "2DIAS"), ("Vouficartrintadias.", "1MÊS"), ("Ficoduassemanas.", "14DIAS"), ("Ficoduassem?nas.", "14DIAS")))
+assert not any(combina(dias(a), dias(b)) for a, b in (("Ficoduassemanas.", "2DIAS"), ("Vouficartrêsmeses.", "2MESES"),
+               ("Ficoummês.", "VITALÍCIA"), ("Ficareisódoisdias.", "14DIAS"), ("Vouficartrêsmeses.", "6MESES")))
+assert [motivo(x) for x in ("Memudoparacá.", "Visitarparentes.", "Cruzaropaís.", "VISITA", "TRÁFEGO", "Issoénovidadeparamim.")] == \
+    ["IMIGRAR", "VISITA", "TRÁFEGO", "VISITA", "TRÁFEGO", None]
+e = Entrevista()                                  # caso real: o jogo respondeu "os dados conferem"
+e.motivo, e.estadia = "Visitareiamigos.", "Ficoalgumassemanas."
+assert e.avisos(dict(licenca=dict(motivo="VISITA", estadia="1MÊS"))) == []
+for x in ("2DIAS", "6MESES", "VITALÍCIA"):
+    r = e.avisos(dict(licenca=dict(motivo="VISITA", estadia=x)))
+    assert len(r) == 1 and r[0].startswith("CONFIRA") and "vaga" in r[0], r
+e = Entrevista()
+e.ouvir(abrir("fala_182836_095"), F)
+ok, ruim = dict(licenca=dict(motivo="TRÁFEGO", estadia="14DIAS")), dict(licenca=dict(motivo="TRABALHO", estadia="3MESES"))
+assert e.avisos(ok) == [] and [x[:7] for x in e.avisos(ruim)] == ["CONFIRA"] * 2, e.avisos(ruim)
+s = Sessao(F)                                     # a resposta de uma pessoa nao passa para a proxima
+s.ouvir(abrir("fala_182836_095"))
+assert s.entrevista.motivo
+s.ouvir(abrir("peso_98"))
+assert s.entrevista.motivo is None
+d = ler_tela(abrir("ident_04"), F)["identidade"]   # F9: faltavam o D e o P da identidade
+assert (d["sobrenome"], d["prenome"]) == ("POIRIER,", "FREDERIC"), d
+s = Sessao(F)                                     # caso real: recusar aqui gerou "Aplicante cumpria requisitos"
+r = s.atualizar(abrir("digitais_descricao_1"))
+assert any(x.startswith("Olhe o rosto") and "digitais" in x for x in r[1]), r
+r = s.atualizar(abrir("digitais_descricao_2"))
+assert r[0] == [] and any("NÃO são motivo" in x for x in r[1]) and not any(x.startswith(("CONFIRA", "Olhe o rosto")) for x in r[1]), r
+from digitais import ler_registro
+assert ler_registro(abrir("nome_alternativo"), F) == dict(nome="atticussudenka", alt="itticussudenka")
+assert ler_registro(abrir("digitais_descricao_2"), F) == dict(nome="markussoderman", alt="")
+assert ler_registro(abrir("digitais_02"), F) == dict(ilegivel="sim")   # linha de pontos apagada: nao adivinha
+assert ler_registro(abrir("digitais_02"), F, ["PETKOTODOROV"]) == dict(nome="petkotodorov", alt="")    # so compara com os documentos
+assert ler_registro(abrir("digitais_02"), F, ["PETRATODOROV", "PETKOTODOROVA"]) == dict(ilegivel="sim")
+for n in ("registro_sem_alt", "registro_sem_alt_2"):                   # caso real: Natalia Dombrowska, vacina com outro nome
+    assert ler_registro(abrir(n), F, ["GARINABOENDER"]) == dict(ilegivel="sim"), n
+    s = Sessao(F)
+    s.docs = dict(passaporte=dict(pais="FED.UNIDA", nome="Dombrowska,Natalia"), vacina=dict(nome="GARINABOENDER"))
+    s.pessoa = balanca(abrir(n), F)[0]
+    for _ in range(3):
+        r = s.atualizar(abrir(n))
+    assert s.docs["registro"]["nome"] == "nataliadombrowska" and s.docs["registro"]["alt"] == "", s.docs
+    assert [x for x in r[0] if "Nome" in x] == ["Nome fora do registro de digitais: vacina GARINABOENDER. "
+                                                "O registro diz que não há nome alternativo: aponte e recuse ou detenha"], r
+def nomes(passaporte, vacina, **r):
+    f, a = verificar(dict(passaporte=dict(nome=passaporte), vacina=dict(nome=vacina), **(dict(registro=r) if r else {})), None, "")
+    return [x for x in f if x.startswith("Nome")], [x for x in a if "ome" in x]
+AS = ("Sudenka,Atticus", "ITTICUSSUDENKA")
+f, a = nomes(*AS, nome="atticussudenka", alt="itticussudenka", digitais="iguais")
+assert f == [] and "NÃO é motivo" in a[0]
+assert nomes(*AS, nome="atticussudenka", alt="itticussudenka", digitais="diferentes")[0]
+assert nomes(*AS, nome="atticussudenka", alt="itticussudenka")[1][0].startswith("CONFIRA")
+assert "fora do registro" in nomes(*AS, nome="atticussudenka", alt="", digitais="iguais")[0][0]
+assert nomes(*AS)[0] and "peça as digitais" in nomes(*AS)[1][0]
+s = Sessao(F)
+r = s.atualizar(abrir("nome_alternativo"))
+assert s.docs["registro"]["alt"] == "itticussudenka" and s.docs["registro"]["digitais"] == "iguais", s.docs
+assert not any(x.startswith("Nome") for x in r[0]), r
+from monitor import faltando
+s = Sessao(F)                                     # licenca nao apresentada
+assert faltando(s, 0) == (None, False)
+s.atualizar(abrir("uf_01"))
+assert not faltando(s, 100)[1] and "LICENÇA" in faltando(s, 105)[0]
+assert faltando(s, 111)[1] and faltando(s, 111)[0].startswith("FALHA: FALTA") and "LICENÇA DE ENTRADA" in faltando(s, 111)[0]
+assert "Estrangeiro deve ter Licença de Acesso" in faltando(s, 111)[0] and "Só recuse" in faltando(s, 111)[0]
+s.docs.update({n: {} for n in ("vacina", "licenca")})
+assert faltando(s, 200) == (None, False)          # some quando a licenca e aberta
+s = Sessao(F)                                     # caso real: Arun Bradlen, digitais de outra pessoa
+r = s.atualizar(abrir("digitais_falsas"))
+assert s.docs["registro"]["digitais"] == "diferentes" and any("dedo 1, 2, 3, 4, 5" in x for x in r[1]), r
+from nomes import sexo_do_nome                    # sexo antes da revista
+for nome, sx in {"Todorov,petko": "M", "Romanoff,Irina": "F", "Repkin,YuriY": "M", "Watovna,Sara": "F", "Solvich,Janel": "F",
+                 "Haiken,Tenchi": None, "pestrova,Megan": "F", "poirier,Frederic": "M", "BoYdicus,Markovski": None}.items():
+    assert sexo_do_nome(nome) == sx, nome
+def sexo(nome, sp):
+    return [x for x in Rostos().avisos(dict(passaporte=dict(nome=nome, sexo=sp))) if "SEXO" in x]
+assert sexo("Repkin,YuriY", "F")[0].startswith("CONFIRA") and sexo("Watovna,Sara", "F")[0].startswith("Olhe o rosto")   # caso real
+import json, shutil, tempfile
+from monitor import marcar_erro
+s, tmp = Sessao(F), tempfile.mkdtemp()            # F9 depois que a pessoa saiu
+s.atualizar(abrir("procurado_01"))
+vaga = abrir("demerito_01")
+s.atualizar(vaga)
+n = marcar_erro(vaga, s, "x", tmp)
+assert "Sochorovski" in json.load(open(n + ".json", encoding="utf-8"))["anterior"]["docs"]["passaporte"]["nome"]
+assert Image.open(n + "_anterior.png").tobytes() == abrir("procurado_01").tobytes()
+shutil.rmtree(tmp)
+from rostos import foto_asilo, parece_asilo       # garantia de asilo: caso real, Olga Struzan
+im = abrir("asilo_01")
+S0 = ler_tela(im, F)["asilo"]
+assert S0 == dict(selo="valido", prenome="OLGA", sobrenome="STRUZAN", pais="ANTEGRIA", numero="VX9SX-41KMJ", nascimento="05.07.1940",
+                  altura="173cm", peso="49kg", validade="11.01.1983"), S0
+fa = foto_asilo(im)
+assert parece_asilo(fa, binario(rosto_cabine(im))) > .6
+for n in ("impor_01", "doc_01", "peso_98", "altura_errada", "altura_194"):
+    assert parece_asilo(fa, binario(rosto_cabine(abrir(n)))) < .4, n
+from datetime import date
+P0 = dict(pais="ANTEGRIA", nome="Struzan,Olga", numero="VX9SX-41KMJ", nascimento="05.07.1940", validade="01.01.1984")
+def asilo(hoje=date(1983, 1, 4), **k):
+    return verificar(dict(passaporte=P0, asilo={**S0, **k}), hoje, "49")[0]
+assert asilo() == [], asilo()
+for k in (dict(prenome="ANNA"), dict(numero="VX9SX-41KMA"), dict(pais="IMPOR"), dict(nascimento="05.07.1941"),
+          dict(validade="03.01.1983"), dict(selo="falso"), dict(selo="ausente")):
+    assert len(asilo(**k)) == 1, (k, asilo(**k))
+assert "asilo" in exigidos(dict(passaporte=P0, asilo=S0)) and "licenca" not in exigidos(dict(passaporte=P0, asilo=S0))
+s = Sessao(F)
+for _ in range(3):
+    r = s.atualizar(im)
+assert not any("rosto" in x for x in r[1]), r
+from rostos import achar_revista, contrabando     # caso real de contrabando: Olga Struzan
+im = abrir("contrabando_01")
+assert achar_revista(im) == (305, 123) and contrabando(im) >= 50, contrabando(im)
+s = Sessao(F)
+assert not any("CONTRABANDO" in x for x in s.atualizar(im)[0])
+for _ in range(2):
+    r = s.atualizar(im)
+    assert "CONTRABANDO" in r[0][0] and not any(x.startswith("REVISTE") or "Revista:" in x for x in r[1]), r
+assert "CONTRABANDO" in s.atualizar(abrir("asilo_01"))[0][0]                 # continua depois de fechar a foto
+s.trocar(None)
+assert s.rostos.contra == 0
+obj = im.crop((355, 245, 372, 267))
+for n in ("revista_f_costas", "revista_f_frente", "revista_m_costas", "revista_m_frente"):
+    limpa = abrir(n)
+    assert contrabando(limpa) == 0, (n, contrabando(limpa))
+    for x, y in ((330, 180), (370, 160), (365, 240)):
+        t = limpa.copy(); t.paste(obj, (x, y))
+        assert contrabando(t) >= 12, (n, x, y, contrabando(t))
+assert contrabando(abrir("doc_01")) is None
+def cidade(c):                                    # caso real: Alexander Reed, "Haihon" no lugar de "Haihan"
+    return verificar(dict(passaporte=dict(pais="IMPOR", cidade=c)), date(1983, 1, 4), "")[0]
+assert cidade("Haihan") == [] and "no livro é HAIHAN" in cidade("Haihon")[0] and "parecido" not in cidade("Vedor")[0]
+i = ler_tela(abrir("identidade_bku"), F)["identidade"]   # B, K e U na identidade
+assert i == dict(sobrenome="OBETKOFF,", prenome="TINA", nascimento="04.01.1931", altura="176cm", peso="55kg", distrito="DISTRITOBURNTON"), i
+assert all(set("BKUHJPY") <= set(F[t].values()) for t in ("ident", "faixa"))
+from rostos import FOTO_OK                         # "Foto Nao Corresponde": nenhuma troca de rosto pode passar calada
+from itertools import permutations
+gente = [(foto_passaporte(abrir(n)), meia_cena(abrir(n))) for n in ("doc_01", "impor_01", "novo_01", "procurado_01", "kol_01")]
+gente = [(f, c) for f, c in gente if f and c]
+assert len(gente) >= 4
+for f, c in gente:
+    assert parece_foto(f, c) >= FOTO_OK, parece_foto(f, c)
+for (f, _), (_, c) in permutations(gente, 2):
+    assert parece_foto(f, c) < FOTO_OK
+R = Rostos()
+def foto(nota, dedos=None, quadros=6):
+    R.nota_foto, R.medidas, R.dedos, R.quadros = nota, 1, dedos, quadros
+    return [x for x in R.avisos(dict(passaporte={})) if "FOTO" in x or "ROSTO" in x]
+assert "ROSTO DIFERENTE" in foto(.3)[0] and "DUVIDOSA" in foto(.55)[0] and foto(.7) == [] and foto(.3, [1] * 5) == []
+assert foto(.55, quadros=2) == [] and foto(.3, quadros=1)
+from monitor import guardar_ultima
+tmp = tempfile.mkdtemp()
+s = Sessao(F)
+s.atualizar(abrir("procurado_01"))
+s.trocar(None)
+assert s.anterior[2] is not None
+for i in range(4):                                # guarda so as mais novas
+    for x in os.listdir(tmp):
+        os.rename(os.path.join(tmp, x), os.path.join(tmp, "0" + x))
+    guardar_ultima(s.anterior, tmp, 2)
+assert len([x for x in os.listdir(tmp) if x.endswith(".json")]) == 2, os.listdir(tmp)
+shutil.rmtree(tmp)
+im = abrir("rep_02")
+assert rodar(im) == (["Cartão sem vacina contra pólio"], []), rodar(im)
+assert "licenca/nome" in cobertos(ler_tela(im, F))
+s = Sessao(F)                                     # documentos vistos em momentos diferentes se somam
+s.atualizar(abrir("doc_09"))
+s.atualizar(abrir("doc_11"))
+r = s.atualizar(abrir("doc_10"))
+assert set(s.docs) == {"passaporte", "vacina", "identidade"} and "nome" in s.docs["passaporte"] and r[0] == [POLIO], r
+s.atualizar(vazia)
+assert s.docs == {}                               # pessoa saiu: limpa tudo
+print("TODOS OS TESTES PASSARAM")

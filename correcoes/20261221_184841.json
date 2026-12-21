@@ -1,0 +1,47 @@
+{
+ "monitor": [
+  "Nenhuma falha no que li até agora",
+  "aviso: Confira o peso: licença 98, balança ?8",
+  "Lidos: vacina, passaporte, licenca"
+ ],
+ "docs": {
+  "vacina": {
+   "nome": "TEPHANCONRAD",
+   "numero": "LUD3L-8UDSQ",
+   "data1": "01.09.82",
+   "data2": "03.09.82",
+   "vacina2": "HEP-B",
+   "data3": "",
+   "vacina3": "",
+   "vacina1": "PÓLIO"
+  },
+  "passaporte": {
+   "pais": "ANTEGRIA",
+   "nascimento": "16.09.1947",
+   "sexo": "M",
+   "cidade": "SãoMarmero",
+   "validade": "11.02.1984",
+   "nome": "Conrad,Tephan",
+   "numero": "LUD3L-8UDSQ"
+  },
+  "licenca": {
+   "selo": "valido",
+   "nome": "TEPHANCONRAD",
+   "nacionalidade": "ANTEGRIA",
+   "numero": "LUD3L-8UDSQ",
+   "motivo": "IMIGRAR",
+   "estadia": "VITALÍCIA",
+   "altura": "179cm",
+   "peso": "98kg",
+   "aparencia": "CABELOCOMPRIDO",
+   "validade": "12.01.1983"
+  }
+ },
+ "foto": 0.7147602460381505,
+ "procurados": {
+  "1": 0.31471868320535545,
+  "2": 0.22682688114888622,
+  "3": 0.2435710766231141
+ },
+ "revista": null
+}

@@ -1,0 +1,56 @@
+{
+ "monitor": [
+  "FALHA: Nascimento diferente: passaporte 23.10.1946 x identidade 20.10.1944",
+  "aviso: Letras ainda não aprendidas: identidade/sobrenome (?OIRIER,), identidade/prenome (FRE?ERIC)",
+  "Lidos: vacina, passaporte, identidade"
+ ],
+ "docs": {
+  "vacina": {
+   "nome": "FREDERICPOIRIER",
+   "numero": "KTC2Q-XNLBM",
+   "data1": "28.11.82",
+   "vacina1": "PÓLIO",
+   "data2": "30.11.82",
+   "vacina2": "TÉTANO",
+   "data3": "02.12.82",
+   "vacina3": "TUBERC."
+  },
+  "passaporte": {
+   "pais": "ARSTOTZKA",
+   "nascimento": "23.10.1946",
+   "sexo": "M",
+   "cidade": "OrvechVonor",
+   "validade": "23.09.1983",
+   "nome": "poirier,Frederic",
+   "numero": "KTC2Q-XNLBM"
+  },
+  "identidade": {
+   "sobrenome": "?OIRIER,",
+   "prenome": "FRE?ERIC",
+   "nascimento": "20.10.1944",
+   "altura": "171cm",
+   "peso": "78kg",
+   "distrito": "DISTRITOALTAN"
+  }
+ },
+ "foto": 0.772178673573226,
+ "procurados": {
+  "rosto": [
+   0.44,
+   0.39,
+   0.3,
+   0.41,
+   0.43,
+   0.44
+  ],
+  "foto": [
+   0.46,
+   0.43,
+   0.47,
+   0.47,
+   0.28,
+   0.48
+  ]
+ },
+ "revista": null
+}
