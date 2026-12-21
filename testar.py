@@ -298,6 +298,7 @@ s, tmp = Sessao(F), tempfile.mkdtemp()            # F9 depois que a pessoa saiu
 s.atualizar(abrir("procurado_01"))
 vaga = abrir("demerito_01")
 s.atualizar(vaga)
+s.atualizar(vaga.copy())                         # vazio so vale com dois quadros
 n = marcar_erro(vaga, s, "x", tmp)
 assert "Sochorovski" in json.load(open(n + ".json", encoding="utf-8"))["anterior"]["docs"]["passaporte"]["nome"]
 assert Image.open(n + "_anterior.png").tobytes() == abrir("procurado_01").tobytes()
@@ -376,6 +377,79 @@ for i in range(4):                                # guarda so as mais novas
     guardar_ultima(s.anterior, tmp, 2)
 assert len([x for x in os.listdir(tmp) if x.endswith(".json")]) == 2, os.listdir(tmp)
 shutil.rmtree(tmp)
+import advertencia                                # papel rosa: le o motivo e liga a quem saiu
+for n, t in dict(demerito_01="Licença de Acesso Falsa", demerito_altura="Lic. de Acesso: Altura inválido(a)",
+                 demerito_descricao="Lic. de Acesso: Descrição inválido(a)", demerito_sexo="Passaporte: Sexo inválido(a)",
+                 demerito_visita="Aplicante cumpria requisitos", demerito_foto="Fo?? Não Corresponde").items():
+    assert advertencia.ler_papel(abrir(n), F)[1] == t, (n, advertencia.ler_papel(abrir(n), F))
+assert advertencia.ler_papel(abrir("doc_01"), F) is None
+P, ana, bia, papel, sem = advertencia.Papel(), ("ana",), ("bia",), abrir("demerito_visita"), abrir("procurado_01")
+limpa = papel.copy(); limpa.paste((25, 18, 18), (282, 220, 465, 300))
+assert [P.ver(papel, F, ana) for _ in range(4)] == [None, "Aplicante cumpria requisitos", None, None]
+assert [P.ver(x, F, bia) for x in (papel, papel, papel)] == [None] * 3          # papel velho na mesa nao e da proxima pessoa
+P.ver(limpa, F, bia)
+assert [P.ver(papel, F, bia) for _ in range(3)] == [None, "Aplicante cumpria requisitos", None]      # tirou da mesa e veio outro
+P = advertencia.Papel()
+assert [P.ver(abrir("demerito_foto"), F, ana) for _ in range(8)].count("Fo?? Não Corresponde") == 1
+s = Sessao(F)
+s.atualizar(abrir("procurado_01"))
+s.veredito = ("APROVAR", "tudo confere")
+for _ in range(2):
+    s.atualizar(papel.copy())
+tmp = tempfile.mkdtemp()
+t = advertencia.guardar(papel, "Aplicante cumpria requisitos", s.anterior, tmp)
+assert "Jakub Sochorovski" in t and "APROVAR: tudo confere" in t and len(os.listdir(tmp)) >= 3, t
+assert "não li" in advertencia.guardar(papel, "x", None, tmp)
+shutil.rmtree(tmp)
+
+s = Sessao(F)                                     # digito pela metade na transicao nao pode apagar o que foi lido
+s.atualizar(abrir("procurado_01"))
+meio = abrir("procurado_01")
+for x in range(150, 165):
+    if (66, 42, 28) == meio.getpixel((x, 300)):
+        meio.putpixel((x, 300), (0, 0, 0))
+from documentos import balanca
+assert "?" in balanca(meio, F)[1], balanca(meio, F)
+for _ in range(3):
+    s.atualizar(meio.copy())
+assert s.docs and s.anterior is None
+
+from veredito import veredito                     # uma linha: o que fazer
+def ver(falhas=(), avisos=(), docs=None, dedos=None, foto=.8, falta=None, urgente=False, cob=()):
+    s = Sessao(F)
+    s.docs = dict(passaporte=dict(sexo="M")) if docs is None else docs
+    s.rostos.dedos, s.rostos.nota_foto, s.rostos.medidas, s.rostos.paginas = dedos, foto, 1, [{}]
+    return veredito(s, list(falhas), list(avisos), falta, urgente, list(cob))
+rosto = "Olhe o rosto: passaporte diz SEXO M (HOMEM)"
+assert ver(avisos=[rosto]) == ("APROVAR", "tudo confere, se o rosto combinar com SEXO M")
+assert ver(docs={})[0] == ver(cob=["passaporte/nome"])[0] == ver(foto=-1)[0] == ver(falta="Ainda falta abrir: X")[0] == "FALTA LER"
+assert ver(avisos=["Entrevista ainda não lida (motivo): abra"])[0] == ver(docs=dict(licenca={}))[0] == "FALTA LER"
+assert ver(falhas=["Passaporte vencido em 1.1.82"]) == ("RECUSAR", "Passaporte vencido em 1.1.82")
+nd = "Nome diferente: passaporte A x vacina B"
+assert ver(falhas=[nd])[0] == "CONFERIR" and ver(falhas=[nd], docs=dict(registro=dict(digitais="diferentes")))[0] == "RECUSAR"
+assert ver(falhas=["CONTRABANDO na revista", "x"])[0] == "DETER" and ver(urgente=True, falta="F")[0] == "CONFERIR"
+assert "DETER" in ver(falhas=["x"], avisos=["CONFIRA: PARECE O PROCURADO nº 1 (de cima para baixo), pela foto"])[1]
+assert ver(dedos=[.8] * 5)[0] == "RECUSAR" and ver(dedos=[1] * 5, foto=.2)[0] == "APROVAR"
+from veredito import apontar, passos              # recusar exige achar o motivo, carimbar a razao e so entao recusar
+for t, p in {"Nome diferente: passaporte ANA x garantia de asilo BIA": "nome em passaporte + nome em garantia de asilo",
+             "Número diferente: passaporte A1 x licença B2": "número em passaporte + número em licença",
+             "Nacionalidade diferente: passaporte FED.UNIDA x licença IMPOR": "nacionalidade em passaporte + nacionalidade em licença",
+             "Nome fora do registro de digitais: vacina BIA. O registro diz": "nome em vacina + nome no registro de digitais",
+             "Falta o selo: visto de trabalho": "selo em visto de trabalho + selos válidos no livro"}.items():
+    assert apontar(t) == p, (t, apontar(t))
+import re as _re
+fonte_regras = open("regras.py", encoding="utf-8").read()
+for t in _re.findall(r'falhas\.append\(f?"([^{"]{6,})', fonte_regras):    # toda falha precisa dizer o que apontar
+    exemplo = t + ("passaporte X x licença Y" if "diferente" in t else "licença X. Y")
+    assert apontar(exemplo), t
+f1 = ["Passaporte vencido em 28.12.1982"]
+assert [x[:2] for x in passos(("RECUSAR", ""), f1, [])] == ["1)", "2)", "3)"] and "RAZÃO" in passos(("RECUSAR", ""), f1, [])[1]
+assert passos(("APROVAR", ""), [], []) == [] and "DETER" in passos(("CONFERIR", "PARECE O PROCURADO nº 1"), f1, ["CONFIRA: PARECE O PROCURADO nº 1"])[1]
+R = Rostos()                                      # revista limpa so depois de ver os dois lados
+for n, k in (("revista_f_costas", 0), ("revista_f_costas", 1), ("revista_f_frente", 1), ("revista_f_frente", 2)):
+    R.atualizar(abrir(n))
+    assert len(R.lados) == k, (n, len(R.lados))
+assert R.revista_limpa()
 im = abrir("rep_02")
 assert rodar(im) == (["Cartão sem vacina contra pólio"], []), rodar(im)
 assert "licenca/nome" in cobertos(ler_tela(im, F))
@@ -385,5 +459,7 @@ s.atualizar(abrir("doc_11"))
 r = s.atualizar(abrir("doc_10"))
 assert set(s.docs) == {"passaporte", "vacina", "identidade"} and "nome" in s.docs["passaporte"] and r[0] == [POLIO], r
 s.atualizar(vazia)
+assert s.docs                                      # um quadro vazio pode ser transicao
+s.atualizar(vazia.copy())
 assert s.docs == {}                               # pessoa saiu: limpa tudo
 print("TODOS OS TESTES PASSARAM")

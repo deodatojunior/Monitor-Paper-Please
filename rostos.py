@@ -291,6 +291,7 @@ class Rostos:
         self.foto = self.ultima = None
         self.nota_foto, self.medidas, self.proc, self.cabelo, self.rev = -1, 0, {}, None, None
         self.sexo_rev = self.lateral = None
+        self.lados, self.lado_ant = [], None     # lados do corpo vistos sem objeto
         self.quadros = 0                         # leituras com foto e rosto (a cabeca balanca: a nota varia por quadro)
         self.contra = 0                          # leituras seguidas com objeto na revista
         self.proc_foto, self.feitos = {}, set()
@@ -327,6 +328,13 @@ class Rostos:
         k = contrabando(im)
         if self.contra < 2 and k is not None:    # duas leituras seguidas confirmam e ficam ate a pessoa sair
             self.contra = self.contra + 1 if k >= 12 else 0
+        if k == 0:
+            q = achar_revista(im)
+            c = im.crop((q[0] + 30, q[1] + 42, q[0] + 108, q[1] + 175))
+            novo = lambda a, b: ImageChops.difference(a, b).convert("L").point(lambda v: 255 if v > 8 else 0).histogram()[255] > 1000
+            if self.lado_ant and not novo(c, self.lado_ant) and all(novo(c, x) for x in self.lados):
+                self.lados.append(c)             # foto parada (ja revelada) e diferente das outras
+            self.lado_ant = c
         r = revista(im)
         if r:
             self.rev = r
@@ -358,6 +366,13 @@ class Rostos:
         if self.foto:
             self.medidas += 1
             self.nota_foto = max(self.nota_foto, parece_foto(self.foto, cena))
+
+    def foto_ok(self):
+        return self.medidas >= 1 and self.nota_foto >= FOTO_OK
+
+    def revista_limpa(self):
+        """Viu os dois lados do corpo sem objeto."""
+        return self.contra == 0 and len(self.lados) >= 2
 
     def avisos(self, docs):
         a = []

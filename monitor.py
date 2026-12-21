@@ -4,6 +4,8 @@ from captura import capturar
 from coletor import nativo, dif, MESA
 from documentos import AQUI, balanca, inspecao, ler_tela, relogio
 from leitor import carregar
+import advertencia
+from veredito import CORES, passos, veredito
 from digitais import ler_registro
 from entrevista import Entrevista
 from rostos import Rostos, foto_passaporte, rosto_cabine
@@ -20,21 +22,33 @@ class Sessao:
         self.fonte, self.docs, self.pessoa, self.res = fonte, {}, None, None
         self.rostos, self.entrevista, self.desde = Rostos(), Entrevista(), None
         self.tela = self.tela_foto = self.anterior = None
+        self.vazia, self.ult = 0, None           # quadros seguidos sem ninguem; ultimo quadro visto
+        self.papel, self.veredito = advertencia.Papel(), None
         self.guardar = False                     # o monitor liga; os testes nao gravam
 
     def resumo(self):
         """O que se sabe da pessoa atual, para guardar junto com um erro marcado."""
-        return dict(resultado=self.res, docs=self.docs, entrevista=[self.entrevista.motivo, self.entrevista.estadia],
+        return dict(veredito=self.veredito, resultado=self.res, docs=self.docs, entrevista=[self.entrevista.motivo, self.entrevista.estadia],
                     foto=round(self.rostos.nota_foto, 2), revista=self.rostos.rev,
                     alturas=[round(h) for h in self.rostos.alturas],
                     procurados=dict(rosto=[round(v, 2) for v in self.rostos.proc.values()],
                                     foto=[round(v, 2) for v in self.rostos.proc_foto.values()]))
 
+    def quem(self, im):
+        """Quem esta na cabine. Digito pela metade (transicao de tela) nao troca a pessoa; vazio precisa de dois quadros."""
+        if im is not self.ult:
+            self.ult = im
+            sinal, texto = balanca(im, self.fonte)
+            self.vazia = 0 if sinal else self.vazia + 1
+            self.meio = not sinal or "?" in texto   # saindo, ou no meio de uma transicao: nao le a mesa
+            self.novo = sinal if sinal and "?" not in texto else None if self.vazia >= 2 else self.pessoa
+        return self.novo
+
     def ouvir(self, im):
         """Le os baloes; pode ser chamado com a mesa em movimento."""
         if inspecao(im):
             return
-        self.trocar(balanca(im, self.fonte)[0])
+        self.trocar(self.quem(im))
         if self.pessoa:
             self.entrevista.ouvir(im, self.fonte)
 
@@ -44,7 +58,9 @@ class Sessao:
                 self.anterior = self.tela, self.resumo(), self.tela_foto
                 if self.guardar:
                     guardar_ultima(self.anterior)
-            self.tela = self.tela_foto = None
+            elif self.pessoa:
+                self.anterior = None             # saiu sem nenhum documento lido
+            self.tela = self.tela_foto = self.veredito = None
             self.docs, self.pessoa, self.res = {}, quem, None
             self.rostos.nova_pessoa()
             self.entrevista = Entrevista()
@@ -54,10 +70,12 @@ class Sessao:
         """(falhas, avisos), ou None se nao ha ninguem na cabine."""
         if inspecao(im):
             return self.res
-        quem, peso = balanca(im, self.fonte)
+        quem, peso = self.quem(im), balanca(im, self.fonte)[1]
         self.trocar(quem)
         if not quem:
             return None
+        if self.meio:
+            return self.res or ([], [])
         for n, campos in ler_tela(im, self.fonte).items():
             self.docs.setdefault(n, {}).update(campos)
         self.tela = im
@@ -75,6 +93,8 @@ class Sessao:
             self.docs["registro"]["digitais"] = "iguais" if min(self.rostos.dedos) >= .9 else "diferentes"
         self.entrevista.ouvir(im, self.fonte)
         falhas, avisos = verificar(self.docs, relogio(im, self.fonte), peso)
+        if self.rostos.revista_limpa() and any(x.startswith(REVISTAR) for x in avisos):
+            avisos = [x for x in avisos if not x.startswith(REVISTAR)] + ["Revista limpa dos dois lados, pelo que vejo: o peso diferente não impede a entrada"]
         if self.rostos.contra >= 2:
             falhas.insert(0, "CONTRABANDO na revista: há um objeto preso ao corpo. Recuse (ou detenha, se o botão aparecer)")
             avisos = [x for x in avisos if not x.startswith("REVISTE")]
@@ -173,6 +193,8 @@ def main(segundos=None):
     j.geometry("+1130+190")
     topo = tk.Label(j, text=TITULO, bg="#3a2a2a", fg="#ccbbbb", font=("Consolas", 9))
     topo.pack(fill="x")
+    topo2 = tk.Label(j, text="", bg="#1a1212", fg="white", font=("Consolas", 14, "bold"), justify="left", anchor="w", wraplength=520, padx=8, pady=4)
+    topo2.pack(fill="x")
     corpo = tk.Label(j, text="Aguardando a mesa parar...", bg="#1a1212", fg="#eeeeee", font=("Consolas", 11), justify="left", anchor="w", wraplength=520, padx=8, pady=6)
     corpo.pack(fill="both")
     fechar = tk.Label(topo, text=" X ", bg="#882222", fg="white", font=("Consolas", 9))
@@ -187,7 +209,7 @@ def main(segundos=None):
     h = ctypes.c_void_p(u.GetParent(ctypes.c_void_p(j.winfo_id())) or j.winfo_id())
     u.SetWindowLongW(h, -20, u.GetWindowLongW(h, -20) | 0x08000000)  # nao rouba o foco do jogo
 
-    s, est = Sessao(carregar()), {"ant": None, "f8": False, "f9": False, "vis": True}
+    s, est = Sessao(carregar()), {"ant": None, "f8": False, "f9": False, "vis": True, "adv": None}
     s.guardar = True
 
     def tecla():
@@ -199,7 +221,7 @@ def main(segundos=None):
         ap = bool(u.GetAsyncKeyState(0x78) & 0x8000)
         if ap and not est["f9"]:
             try:
-                marcar_erro(nativo(capturar()), s, corpo.cget("text"))
+                marcar_erro(nativo(capturar()), s, topo2.cget("text") + "\n" + corpo.cget("text"))
                 aviso, cor = "ERRO MARCADO: tela guardada em correcoes", "#227744"
             except (RuntimeError, OSError) as e:
                 aviso, cor = f"NÃO GUARDEI: {e}", "#882222"
@@ -214,23 +236,32 @@ def main(segundos=None):
             mesa = im.crop(MESA)
             s.ouvir(im)
             # so le com a mesa parada, para nao pegar documento em movimento
-            saiu = not inspecao(im) and not balanca(im, s.fonte)[0]
+            saiu = not inspecao(im) and not s.quem(im)
+            if not inspecao(im):
+                motivo = s.papel.ver(im, s.fonte, s.anterior)
+                if motivo:
+                    est["adv"] = advertencia.guardar(im, motivo, s.anterior), time.time()
             if saiu or (est["ant"] is not None and dif(mesa, est["ant"]) < .002):
                 r = s.atualizar(im)
                 if r is None:
-                    corpo.config(text="Aguardando a próxima pessoa...", fg="#aaaaaa")
+                    adv = est["adv"] and time.time() - est["adv"][1] < 60 and est["adv"][0]
+                    topo2.config(text="ADVERTÊNCIA RECEBIDA" if adv else "", bg="#aa2222" if adv else "#1a1212")
+                    corpo.config(text=adv or "Aguardando a próxima pessoa...", fg="#ff7766" if adv else "#aaaaaa")
                 else:
                     falhas, avisos = r
                     falta, urgente = faltando(s, time.time())
                     lin = ["FALHA: " + x for x in falhas] + [x if x.startswith(ATENCAO) else "aviso: " + x for x in avisos]
                     revistar = any(x.startswith(ATENCAO) for x in avisos)
-                    if not falhas and not revistar and not urgente:
-                        lin.insert(0, "Nenhuma falha no que li até agora" if s.docs else "Abra os documentos na mesa")
+                    if not inspecao(im):
+                        s.veredito = veredito(s, falhas, avisos, falta, urgente, cobertos(s.docs))
+                    if s.veredito:
+                        topo2.config(text=": ".join(s.veredito), bg=CORES[s.veredito[0]])
                     lin.append("Lidos: " + (", ".join(n for n in s.docs if n != "registro") or "nenhum"))
                     if cobertos(s.docs):
                         lin.append("Coberto (descubra p/ conferir): " + ", ".join(cobertos(s.docs)))
                     if falta:
                         lin.insert(0 if urgente else len(lin), falta)
+                    lin = passos(s.veredito, falhas, avisos) + lin
                     corpo.config(text="\n".join(lin), fg="#ff7766" if falhas or urgente else "#ffcc66" if revistar else "#eeeeee")
                     if not inspecao(im) and ("passaporte" not in s.docs or "pais" not in s.docs["passaporte"] or any("Letras" in a for a in avisos)):
                         guardar_amostra(im, est)
@@ -242,7 +273,7 @@ def main(segundos=None):
     tecla()
     ciclo()
     if segundos:
-        j.after(int(segundos * 1000), lambda: (print(corpo.cget("text")), j.destroy()))
+        j.after(int(segundos * 1000), lambda: (print("[" + topo2.cget("text") + "]\n" + corpo.cget("text")), j.destroy()))
     j.mainloop()
 
 

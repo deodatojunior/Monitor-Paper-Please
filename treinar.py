@@ -99,6 +99,8 @@ for c, t in dict(sobrenome="POIRIER,", prenome="FREDERIC", distrito="DISTRITOALT
     campo("ident_04", "identidade", c, t)
 for c, t in dict(sobrenome="OBETKOFF,", prenome="TINA", distrito="DISTRITOBURNTON").items():
     campo("identidade_bku", "identidade", c, t)
+for cap, y, t in (("demerito_sexo", 290, "Passaporte:Sexoinválido(a)"), ("demerito_descricao", 250, "Lic.deAcesso:Descriçãoinválido(a)")):
+    A.append((cap, (290, y, 462, y + 10), (90, 85, 89), "misto", t))
 # paginas de paises do livro de regras
 for cap, x0, x1, y, nomes in [
     ("livro_antegria", 326, 420, 202, ["SãoMarmero", "Glorian", "Perdiz"]),
