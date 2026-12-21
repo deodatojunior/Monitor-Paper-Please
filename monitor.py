@@ -25,6 +25,7 @@ class Sessao:
         self.tela = self.tela_foto = self.anterior = None
         self.vazia, self.ult = 0, None           # quadros seguidos sem ninguem; ultimo quadro visto
         self.papel, self.veredito = advertencia.Papel(), None
+        self.corpos = []                         # corpos desconhecidos ja guardados
         self.conferido, self.cores = set(), set()      # o que o jogo confirmou; cores do rosto na luz normal
         self.guardar = False                     # o monitor liga; os testes nao gravam
 
@@ -64,7 +65,7 @@ class Sessao:
                 self.anterior = None             # saiu sem nenhum documento lido
             self.tela = self.tela_foto = self.veredito = None
             self.docs, self.pessoa, self.res = {}, quem, None
-            self.conferido, self.cores = set(), set()
+            self.conferido, self.cores, self.corpos = set(), set(), []
             self.rostos.nova_pessoa()
             self.entrevista = Entrevista()
             self.desde = None             # quando o primeiro documento foi visto
@@ -103,6 +104,10 @@ class Sessao:
         falhas, avisos = verificar(self.docs, relogio(im, self.fonte), peso)
         if self.rostos.revista_limpa() and any(x.startswith(REVISTAR) for x in avisos):
             avisos = [x for x in avisos if not x.startswith(REVISTAR)] + ["Revista limpa dos dois lados, pelo que vejo: o peso diferente não impede a entrada"]
+        sp, sr = self.docs.get("passaporte", {}).get("sexo"), self.rostos.sexo_certo
+        if sr and sp in ("M", "F") and sp != sr:
+            nome = {"M": "HOMEM", "F": "MULHER"}
+            falhas.insert(0, f"Sexo errado: passaporte diz {nome[sp]}, a revista mostra {nome[sr]}")
         if self.rostos.contra >= 2:
             falhas.insert(0, "CONTRABANDO na revista: há um objeto preso ao corpo. Recuse (ou detenha, se o botão aparecer)")
             avisos = [x for x in avisos if not x.startswith("REVISTE")]
@@ -164,6 +169,17 @@ def guardar_amostra(im, estado):
     if len(os.listdir(pasta)) < 60 and (estado.get("m") is None or dif(mesa, estado["m"]) > .02):
         im.save(os.path.join(pasta, time.strftime("%Y%m%d_%H%M%S.png")))
         estado["m"] = mesa
+
+
+def guardar_corpo(im, s, pasta=os.path.join(AQUI, "revistas"), maximo=30):
+    """Guarda uma vez cada lado de um corpo que ainda nao tem referencia, para ensinar depois."""
+    r = s.rostos.rev
+    if not r or r[0] or r in s.corpos or inspecao(im):
+        return
+    s.corpos.append(r)
+    os.makedirs(pasta, exist_ok=True)
+    if len(os.listdir(pasta)) < maximo:
+        im.save(os.path.join(pasta, time.strftime("%Y%m%d_%H%M%S_") + s.docs.get("passaporte", {}).get("sexo", "x") + ".png"))
 
 
 def guardar_ultima(anterior, pasta=os.path.join(AQUI, "ultimas"), maximo=12):
@@ -244,6 +260,7 @@ def main(segundos=None):
                         t.mostrar("Aguardando a próxima pessoa...")
                 else:
                     falhas, avisos = r
+                    guardar_corpo(im, s)
                     falta, urgente = faltando(s, time.time())
                     cob = cobertos(s.docs)
                     if not inspecao(im) or s.conferido:

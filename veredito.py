@@ -73,6 +73,7 @@ PARES = [
     ("Visto de trabalho vencido", "validade do visto de trabalho + " + HOJE),
     ("Garantia de asilo vencida", "validade da garantia + " + HOJE),
     ("Autorização diplomática não dá", "países da autorização + regra dos diplomatas no livro"),
+    ("Sexo errado", "sexo no passaporte + foto da revista"),
     ("CONTRABANDO", "o objeto na foto da revista + a regra 'Contrabandos e armas são proibidos'"),
     ("ROSTO DIFERENTE", "rosto da pessoa + foto do passaporte"), ("FOTO DUVIDOSA", "rosto da pessoa + foto do passaporte"),
     ("rosto pouco parecido", "rosto da pessoa + foto da garantia de asilo"),

@@ -492,6 +492,29 @@ falta = "FALHA: FALTA LICENÇA DE ENTRADA (diplomata usa autorização; asilo us
 x = montar(("CONFERIR", "falta documento"), [], [], [], falta, True, ["vacina"], [])
 assert x[0] == "CONFERIR: falta licença de entrada" and x[1].count("\n") == 2 and "Só recuse" in x[1], x
 assert caber(["a" * 40 + " b"] * 30, 60, 3).endswith("aviso(s)") and caber([], 60, 3) == ""
+im = abrir("revista_sexo_errado")                 # caso real: Ashley Surridge, passaporte M, corpo de mulher
+assert revista(im) == ("F", 0) and contrabando(im) == 0
+s = Sessao(F)
+r = s.atualizar(im)
+assert r[0][0] == "Sexo errado: passaporte diz HOMEM, a revista mostra MULHER", r
+v = veredito(s, *r, None, False, [])
+assert v[0] == "RECUSAR" and "sexo no passaporte + foto da revista" in passos(v, *r)[0]
+for n, sx in (("revista_f_costas", "F"), ("revista_f_frente", "F"), ("revista_m_costas", "M"), ("revista_m_frente", "M")):
+    for sp in "MF":
+        s = Sessao(F)
+        s.atualizar(abrir(n))
+        s.docs["passaporte"] = dict(s.docs.get("passaporte", {}), sexo=sp)
+        s.rostos.ultima = None
+        fora = [x for x in s.atualizar(abrir(n))[0] if "Sexo errado" in x]
+        assert bool(fora) == (sp != sx) or s.docs["passaporte"]["sexo"] != sp, (n, sp, fora)
+from monitor import guardar_corpo                 # corpo sem referencia (costas da Olga) fica guardado uma vez so
+tmp = tempfile.mkdtemp()
+s = Sessao(F)
+for _ in range(3):
+    s.atualizar(abrir("contrabando_01"))
+    guardar_corpo(abrir("contrabando_01"), s, tmp)
+assert s.rostos.sexo_certo is None and len(os.listdir(tmp)) == 1, os.listdir(tmp)
+shutil.rmtree(tmp)
 R = Rostos()                                      # revista limpa so depois de ver os dois lados
 for n, k in (("revista_f_costas", 0), ("revista_f_costas", 1), ("revista_f_frente", 1), ("revista_f_frente", 2)):
     R.atualizar(abrir(n))

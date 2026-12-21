@@ -228,7 +228,7 @@ def revista(im):
     difs = []
     for nome, ref in CORPOS.items():
         d = ImageChops.difference(c, ref).convert("L").point(lambda v: 255 if v > 8 else 0)
-        difs.append((d.histogram()[255], nome.split("_")[0]))
+        difs.append((d.histogram()[255], nome[0]))       # F, F2...: outro tipo fisico do mesmo sexo
     n, sexo = min(difs)
     return (sexo if n < 1500 else None), n
 
@@ -290,7 +290,7 @@ class Rostos:
     def nova_pessoa(self):
         self.foto = self.ultima = None
         self.nota_foto, self.medidas, self.proc, self.cabelo, self.rev = -1, 0, {}, None, None
-        self.sexo_rev = self.lateral = None
+        self.sexo_rev = self.lateral = self.sexo_certo = None
         self.confere = False                     # o jogo disse que rosto e foto conferem
         self.lados, self.lado_ant = [], None     # lados do corpo vistos sem objeto
         self.quadros = 0                         # leituras com foto e rosto (a cabeca balanca: a nota varia por quadro)
@@ -340,6 +340,8 @@ class Rostos:
         if r:
             self.rev = r
             self.sexo_rev = r[0] or self.sexo_rev
+            if r[0] and r[1] <= 400:             # quase igual a uma referencia (sobra folga para um objeto): certeza
+                self.sexo_certo = r[0]
         if self.foto:
             for b in {b for p in self.paginas for b in p.values()}:
                 k = b, self.foto.tobytes()
@@ -455,6 +457,6 @@ class Rostos:
                 a.append("CONFIRA: há algo diferente na revista. Procure um objeto escondido")
             else:
                 a.append("Revista: igual à referência limpa deste lado. Vire e confira o outro")
-            if self.sexo_rev and sp in ("M", "F") and sp != self.sexo_rev:
+            if self.sexo_rev and not self.sexo_certo and sp in ("M", "F") and sp != self.sexo_rev:
                 a.append(f"CONFIRA: sexo no passaporte é {sp}, mas a revista parece {self.sexo_rev}")
         return a
