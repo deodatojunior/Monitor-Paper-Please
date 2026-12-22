@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" role="img" aria-label="Monitor Papers, Please">
+  <rect width="1200" height="300" fill="#191212"/>
+  <g fill="#241a1a"><rect y="0" width="1200" height="12"/><rect y="288" width="1200" height="12"/></g>
+  <g stroke="#2e2222" stroke-width="2" stroke-dasharray="2 10"><path d="M0 60H1200M0 120H1200M0 180H1200M0 240H1200"/></g>
+  <g transform="translate(70 58)">
+    <rect width="140" height="184" rx="6" fill="#8a0c0c"/><rect x="10" y="10" width="120" height="164" fill="#ede0d8"/>
+    <rect x="24" y="24" width="92" height="50" fill="none" stroke="#b19600" stroke-width="4" stroke-dasharray="4 4"/>
+    <path d="M10 92H130" stroke="#574848" stroke-width="4"/>
+    <rect x="20" y="104" width="44" height="54" fill="#a29490"/><path d="M31 158v-10h8v-6h-6v-22h18v22h-6v6h8v10z" fill="#574848"/>
+    <g fill="#574848"><rect x="74" y="108" width="44" height="6"/><rect x="74" y="122" width="34" height="6"/><rect x="74" y="136" width="40" height="6"/><rect x="74" y="150" width="26" height="6"/></g>
+  </g>
+  <g font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace" font-weight="bold">
+    <text x="260" y="128" font-size="58" fill="#ede0d8">MONITOR</text>
+    <text x="260" y="188" font-size="46" fill="#c9b48a">Papers, Please</text>
+    <text x="260" y="228" font-size="20" fill="#a29490" font-weight="normal">Aponta as falhas nos documentos enquanto você joga</text>
+    <g transform="translate(880 66) rotate(-7)"><rect width="240" height="66" fill="none" stroke="#3f9a5f" stroke-width="6"/><text x="120" y="45" font-size="34" fill="#3f9a5f" text-anchor="middle">APROVADO</text></g>
+    <g transform="translate(900 168) rotate(5)"><rect width="240" height="66" fill="none" stroke="#c23636" stroke-width="6"/><text x="120" y="45" font-size="34" fill="#c23636" text-anchor="middle">RECUSADO</text></g>
+  </g>
+</svg>
