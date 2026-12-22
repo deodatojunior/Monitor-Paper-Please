@@ -9,18 +9,34 @@ from .leitor import TINTA, ler
 from .rostos import CABINE, FUNDO, bin_foto
 
 LETRA = (224, 233, 199)
-_m = Image.open(os.path.join(RECURSOS, "marcas", "conferem.png")).convert("L")
-MODELO = [bytes(1 if v > 127 else 0 for v in _m.crop((0, y, _m.width, y + 1)).get_flattened_data()) for y in range(_m.height)]
+
+
+def _modelo(nome):
+    m = Image.open(os.path.join(RECURSOS, "marcas", nome + ".png")).convert("L")
+    return [bytes(1 if v > 127 else 0 for v in m.crop((0, y, m.width, y + 1)).get_flattened_data()) for y in range(m.height)]
+
+
+CONFEREM, ESCLARECIDA = _modelo("conferem"), _modelo("esclarecida")
+
+
+def _diz(im, modelo):
+    m = bytes(c == LETRA for c in im.get_flattened_data())
+    i = m.find(modelo[0])
+    while i >= 0:
+        if all(m[i + k * im.width:i + k * im.width + len(l)] == l for k, l in enumerate(modelo)):
+            return True
+        i = m.find(modelo[0], i + 1)
+    return False
 
 
 def conferem(im):
-    m = bytes(c == LETRA for c in im.get_flattened_data())
-    i = m.find(MODELO[0])
-    while i >= 0:
-        if all(m[i + k * im.width:i + k * im.width + len(l)] == l for k, l in enumerate(MODELO)):
-            return True
-        i = m.find(MODELO[0], i + 1)
-    return False
+    """OS DADOS CONFEREM."""
+    return _diz(im, CONFEREM)
+
+
+def esclarecida(im):
+    """DISCREPANCIA ESCLARECIDA: os dois itens sao diferentes, mas o jogo aceitou a explicacao."""
+    return _diz(im, ESCLARECIDA)
 
 
 def cores_rosto(im):
@@ -55,7 +71,7 @@ def campo_claro(im, tinta, tipo, fonte):
 
 def comparado(im, fonte, foto, cores, docs):
     """Conjunto do que o jogo confirmou nesta tela: foto, sexo, aparencia, altura, motivo, estadia."""
-    if not conferem(im):
+    if not conferem(im) and not esclarecida(im):
         return set()
     rosto, out = rosto_claro(im, cores), set()
     if rosto and foto and achar(im, foto.crop((8, 10, 32, 38))):
@@ -74,6 +90,16 @@ def comparado(im, fonte, foto, cores, docs):
 def nome_registro(im, fonte):
     """Nome do registro de digitais que o jogo acabou de dizer que confere com um documento, ou ''."""
     return campo_claro(im, REGISTRO[0], "misto", fonte).lower() if conferem(im) else ""
+
+
+def nomes_esclarecidos(im, fonte, nomes):
+    """Nomes que o jogo aceitou como sendo da mesma pessoa. nomes: {documento: nome}, como em regras.nomes_docs."""
+    if not esclarecida(im):
+        return set()
+    lidos = {campo_claro(im, d["tinta"], d["tipo"], fonte).upper() for d in DOCS.values()}
+    lidos |= {n + s for x in lidos if x.count(",") == 1 for s, n in [x.split(",")]}
+    achados = {n.upper() for n in nomes.values()} & lidos
+    return achados if len(achados) == 2 else set()
 
 
 def resolvido(t, ok):

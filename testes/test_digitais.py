@@ -75,3 +75,24 @@ fa, av = verificar(dict(D0, registro=dict(nome="maanuchvendinski", alt="", digit
 assert fa == [] and any(x.startswith("CONFIRA: nome no registro") for x in av), (fa, av)
 fa, av = verificar(dict(D0, registro=dict(nome="outrapessoa", alt="", digitais="iguais")), None, "")
 assert len(fa) == 1 and "passaporte, vacina MAGNUCHVENDINSKI" in fa[0], fa
+
+s = Sessao(F)                                     # caso real: Zefran, so o dedo 5 "diferente" era erro de leitura
+s.docs = dict(passaporte=dict(nome="Niakolya,Zefran"), licenca=dict(nome="ZEFRANNIAKOLYI"))
+s.rostos.dedos, s.rostos.nota_foto, s.rostos.medidas, s.rostos.paginas = [1, 1, 1, 1, .8], .8, 1, [{}]
+av = s.rostos.avisos(s.docs)
+assert not s.rostos.outra_pessoa() and any("não li bem o dedo 5" in x for x in av) and not any("recuse" in x and "dedo" in x for x in av), av
+s.docs["registro"] = dict(nome="zefranniakolya", alt="zefranniakolyi", digitais="duvidosas")
+fa, a2 = verificar(s.docs, None, "")
+assert veredito(s, fa, a2 + av, None, False, [])[0] == "CONFERIR"
+from monitor_papers.pessoa import Rostos
+im = abrir("digitais_02")
+R = Rostos()
+R.atualizar(im)
+certo, bom = R.colhida, R.dedos
+R.dedos, R.colhida = [1, 1, 1, 1, .8], None       # um quadro ruim seguido de um bom: fica o bom
+R.atualizar(im)
+assert min(R.dedos) >= .9
+R = Rostos()
+for _ in range(3):
+    R.atualizar(abrir("digitais_falsas"))
+assert R.outra_pessoa(), R.dedos

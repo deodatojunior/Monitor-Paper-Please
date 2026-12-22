@@ -73,9 +73,14 @@ def verificar(docs, hoje, peso):
     nomes = nomes_docs(docs)
     docs_n = list(nomes)
     R = docs.get("registro", {})
+    E = R.get("esclarecidos", ())                 # o jogo disse DISCREPANCIA ESCLARECIDA para estes nomes
     aceitos = [x for x in (R.get("nome"), R.get("alt"), R.get("confirmado")) if x]
-    fora = [a for a in docs_n if aceitos and not any(igual(nomes[a], x) for x in aceitos)]
-    dif = any(difere(nomes[a], nomes[b]) for i, a in enumerate(docs_n) for b in docs_n[i + 1:])
+    fora = [a for a in docs_n if aceitos and nomes[a].upper() not in E and not any(igual(nomes[a], x) for x in aceitos)]
+    pares = [(a, b) for i, a in enumerate(docs_n) for b in docs_n[i + 1:]
+             if difere(nomes[a], nomes[b]) and not (nomes[a].upper() in E and nomes[b].upper() in E)]
+    dif = bool(pares)
+    if E:
+        avisos.append(f"Nome alternativo confirmado pelo jogo ({' / '.join(E)}): a diferença de nome NÃO é motivo para recusar")
     # todos os documentos dizem o mesmo e o registro quase o mesmo: mais facil eu ter lido errado do que ser falsificacao
     perto = fora and len(fora) == len(docs_n) and len({nomes[a].upper() for a in fora}) == 1 and \
         difflib.get_close_matches(nomes[fora[0]].upper(), [x.upper() for x in aceitos], 1, .85)
@@ -95,10 +100,9 @@ def verificar(docs, hoje, peso):
         avisos.append("CONFIRA: não consegui ler os nomes no registro. Veja se a diferença de nome está lá como nome alternativo")
     elif dif and not aceitos:
         avisos.append("Nome diferente: antes de recusar, peça as digitais. Pode ser nome alternativo")
-    for i, a in enumerate(docs_n):
-        for b in docs_n[i + 1:]:
-            if not explicado and a not in fora and b not in fora and difere(nomes[a], nomes[b]):
-                falhas.append(f"Nome diferente: {a} {nomes[a].upper()} x {b} {nomes[b].upper()}")
+    for a, b in pares:
+        if not explicado and a not in fora and b not in fora:
+            falhas.append(f"Nome diferente: {a} {nomes[a].upper()} x {b} {nomes[b].upper()}")
 
     for rot, X in (("vacina", V), ("licença", L), ("autorização", D), ("garantia de asilo", S)):
         if P.get("numero") and X.get("numero") and difere(P["numero"], X["numero"]):

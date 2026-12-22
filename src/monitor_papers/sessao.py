@@ -1,6 +1,7 @@
 """O que se sabe da pessoa que esta na cabine."""
+import difflib
 from . import advertencia
-from .comparacao import comparado, cores_rosto, nome_registro, resolvido
+from .comparacao import comparado, cores_rosto, nome_registro, nomes_esclarecidos, resolvido
 from .digitais import ler_registro
 from .documentos import M_DETER, M_TEMPORARIO, achar, balanca, inspecao, ler_tela, relogio
 from .entrevista import Entrevista
@@ -72,9 +73,17 @@ class Sessao:
         if inspecao(im):
             self.conferido |= comparado(im, self.fonte, self.rostos.foto, self.cores, self.docs)
             n = nome_registro(im, self.fonte)
+            if n:                                 # a perna do y some no balao: vale o nome conhecido mais parecido
+                r = self.docs.get("registro", {})
+                conhecidos = [x.lower() for x in [r.get("nome"), r.get("alt"), *nomes_docs(self.docs).values()] if x]
+                n = (difflib.get_close_matches(n, conhecidos, 1, .9) or [n])[0]
             if n and self.res:                    # o jogo confirmou o nome: vale mais que a minha leitura
                 self.docs.setdefault("registro", {})["confirmado"] = n
                 self.res = [x for x in self.res[0] if not (x.startswith("Nome fora do registro") and n.upper() in x)], self.res[1]
+            E = nomes_esclarecidos(im, self.fonte, nomes_docs(self.docs))
+            if E and self.res:
+                self.docs.setdefault("registro", {})["esclarecidos"] = sorted(E)
+                self.res = self.sem_nomes(self.res)
             self.rostos.confere = "foto" in self.conferido
             self.res = self.filtrar(self.res)
             return self.res
@@ -100,7 +109,7 @@ class Sessao:
             if "nome" in reg or "nome" not in r:
                 r.update(reg)
         if "registro" in self.docs and self.rostos.dedos:
-            self.docs["registro"]["digitais"] = "iguais" if min(self.rostos.dedos) >= .9 else "diferentes"
+            self.docs["registro"]["digitais"] = "iguais" if min(self.rostos.dedos) >= .9 else "diferentes" if self.rostos.outra_pessoa() else "duvidosas"
         self.entrevista.ouvir(im, self.fonte)
         falhas, avisos = verificar(self.docs, relogio(im, self.fonte), peso)
         if self.rostos.revista_limpa() and any(x.startswith(REVISTAR) for x in avisos):
@@ -118,6 +127,13 @@ class Sessao:
             avisos = [x for x in avisos if not x.startswith("REVISTE")]
         self.res = self.filtrar((falhas, avisos + self.rostos.avisos(self.docs) + self.entrevista.avisos(self.docs)))
         return self.res
+
+    def sem_nomes(self, res):
+        """Refaz so a parte dos nomes: na inspecao a data e o peso nao aparecem para conferir o resto."""
+        so_nomes = lambda x: x.startswith(("Nome ", "CONFIRA: a diferença de nome", "CONFIRA: nome no registro", "CONFIRA: não consegui ler os nomes"))
+        falhas, avisos = verificar(self.docs, None, "")
+        return ([x for x in res[0] if not so_nomes(x)] + [x for x in falhas if so_nomes(x)],
+                [x for x in res[1] if not so_nomes(x)] + [x for x in avisos if so_nomes(x)])
 
     def filtrar(self, res):
         """Tira os avisos que o proprio jogo ja respondeu com OS DADOS CONFEREM."""

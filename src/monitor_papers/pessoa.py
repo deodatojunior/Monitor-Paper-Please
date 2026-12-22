@@ -48,7 +48,8 @@ class Rostos:
         if c and c != self.colhida or g and g != self.registro:
             self.colhida, self.registro = c or self.colhida, g or self.registro
             if self.colhida and self.registro:
-                self.dedos = comparar(self.colhida, self.registro)
+                n = comparar(self.colhida, self.registro)       # fica a melhor leitura de cada dedo: um papel por cima estraga um ou outro
+                self.dedos = [max(a, b) for a, b in zip(n, self.dedos or n)]
         self.foto_as = foto_asilo(im) or self.foto_as
         g = dedos(im, M_ASILO, ASILO)
         if self.colhida and (g and g != self.asilo or c or g and not self.dedos_asilo):
@@ -97,6 +98,10 @@ class Rostos:
         if self.foto:
             self.medidas += 1
             self.nota_foto = max(self.nota_foto, parece_foto(self.foto, cena))
+
+    def outra_pessoa(self):
+        """Medido em 12 telas: a mesma pessoa da 1,0 nos cinco dedos; outra pessoa, uns 0,8 nos cinco. Um dedo so e erro de leitura."""
+        return bool(self.dedos) and sum(v < .9 for v in self.dedos) >= 3
 
     def foto_ok(self):
         return self.confere or self.medidas >= 1 and self.nota_foto >= FOTO_OK

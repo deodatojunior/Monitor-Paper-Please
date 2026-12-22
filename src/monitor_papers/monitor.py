@@ -63,7 +63,7 @@ def main(segundos=None):
                     guardar_corpo(im, s)
                     falta, urgente = faltando(s, time.time())
                     cob = cobertos(s.docs)
-                    if not inspecao(im) or s.conferido or s.docs.get("registro", {}).get("confirmado"):
+                    if not inspecao(im) or s.conferido or {"confirmado", "esclarecidos"} & s.docs.get("registro", {}).keys():
                         s.veredito = veredito(s, falhas, avisos, falta, urgente, cob)
                     atencao = any(x.startswith(ATENCAO) for x in avisos)
                     textos = montar(s.veredito, passos(s.veredito, falhas, avisos, s.pode_deter), falhas, avisos, falta, urgente,

@@ -1,0 +1,109 @@
+{
+ "monitor": [
+  "RECUSAR: Nome diferente: passaporte ZEFRANNIAKOLYA x licença",
+  "ZEFRANNIAKOLYI (e mais 1)",
+  "1) Inspecione e aponte: nome em passaporte + nome em licença",
+  "2) Carimbe a RAZÃO",
+  "3) Carimbe RECUSADO",
+  "Falhas também: Nome diferente: vacina ZEFRANNIAKOLYA x licença ZEFRANNIAKOLYI",
+  "FALHA: Nome diferente: passaporte ZEFRANNIAKOLYA x licença ZEFRANNIAKOLYI  •  FALHA: Nome diferente: vacina",
+  "ZEFRANNIAKOLYA x licença ZEFRANNIAKOLYI  •  CONFIRA: digitais, dedo 5 parece diferente do registro. Se for, a pessoa não",
+  "é quem diz: recuse  •  Olhe o rosto: passaporte diz SEXO M (HOMEM)  •  Olhe o rosto: a licença diz CABELO CURTO LISO. Se",
+  "não bater, peça as digitais  •  Lidos: vacina, licenca, passaporte"
+ ],
+ "veredito": [
+  "RECUSAR",
+  "Nome diferente: passaporte ZEFRANNIAKOLYA x licença ZEFRANNIAKOLYI (e mais 1)"
+ ],
+ "resultado": [
+  [
+   "Nome diferente: passaporte ZEFRANNIAKOLYA x licença ZEFRANNIAKOLYI",
+   "Nome diferente: vacina ZEFRANNIAKOLYA x licença ZEFRANNIAKOLYI"
+  ],
+  [
+   "CONFIRA: digitais, dedo 5 parece diferente do registro. Se for, a pessoa não é quem diz: recuse",
+   "Olhe o rosto: passaporte diz SEXO M (HOMEM)",
+   "Olhe o rosto: a licença diz CABELO CURTO LISO. Se não bater, peça as digitais"
+  ]
+ ],
+ "docs": {
+  "vacina": {
+   "nome": "ZEFRANNIAKOLYA",
+   "numero": "8F4W6-SXHH0",
+   "data1": "28.02.81",
+   "vacina1": "PÓLIO",
+   "data2": "02.03.81",
+   "vacina2": "SARAMPO",
+   "data3": "",
+   "vacina3": ""
+  },
+  "licenca": {
+   "selo": "valido",
+   "nome": "ZEFRANNIAKOLYI",
+   "nacionalidade": "REPUBLIA",
+   "numero": "8F4W6-SXHH0",
+   "motivo": "TRÁFEGO",
+   "estadia": "2DIAS",
+   "altura": "173cm",
+   "peso": "84kg",
+   "aparencia": "CABELOCURTOLISO",
+   "validade": "14.01.1983"
+  },
+  "passaporte": {
+   "pais": "REPUBLIA",
+   "nascimento": "17.03.1948",
+   "sexo": "M",
+   "cidade": "GlorianReal",
+   "validade": "01.10.1983",
+   "numero": "8F4W6-SXHH0",
+   "nome": "NiakolYa,Zefran"
+  },
+  "registro": {
+   "nome": "zefranniakolya",
+   "alt": "zefranniakolyi",
+   "digitais": "diferentes",
+   "confirmado": "zefranniakolua"
+  }
+ },
+ "entrevista": [
+  "Estoudepassagem.",
+  "Ficosódoisdias."
+ ],
+ "foto": 0.65,
+ "revista": null,
+ "alturas": [
+  171,
+  172,
+  174,
+  174,
+  174,
+  174,
+  171,
+  171,
+  171,
+  172,
+  174,
+  174,
+  174,
+  174,
+  172,
+  171,
+  174,
+  171,
+  171,
+  171,
+  174
+ ],
+ "procurados": {
+  "rosto": [
+   0.25,
+   0.34,
+   0.29
+  ],
+  "foto": [
+   0.34,
+   0.47,
+   0.29
+  ]
+ }
+}

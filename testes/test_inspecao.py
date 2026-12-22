@@ -1,6 +1,6 @@
 """Modo de inspecao: OS DADOS CONFEREM."""
 from apoio import *
-from monitor_papers.comparacao import comparado, conferem, cores_rosto, nome_registro, resolvido
+from monitor_papers.comparacao import comparado, conferem, cores_rosto, esclarecida, nome_registro, resolvido
 
 assert "J" in "".join(F["misto"].values()).upper()
 im, hb = abrir("insp_foto"), abrir("insp_conferem")
@@ -55,3 +55,22 @@ s.docs = dict(vacina=dict(nome="MAGNUCHVENDINSKI"), registro=dict(nome="outrapes
 s.res = verificar(s.docs, None, "")
 assert len(s.res[0]) == 1
 assert s.atualizar(im)[0] == [] and verificar(s.docs, None, "")[0] == []
+
+im = abrir("insp_esclarecida")                    # caso real: Zefran Niakolya, nome alternativo aceito pelo jogo
+assert esclarecida(im) and not conferem(im)
+assert not any(esclarecida(abrir(n)) for n in ("insp_foto", "insp_conferem", "insp_registro", "doc_14", "doc_15", "doc_03", "doc_01"))
+ZEF = dict(passaporte=dict(nome="NiakolYa,Zefran", validade="01.10.1983"), vacina=dict(nome="ZEFRANNIAKOLYA"), licenca=dict(nome="ZEFRANNIAKOLYI"))
+def zefran(**r):
+    s = Sessao(F)
+    s.docs = {k: dict(v) for k, v in ZEF.items()} | (dict(registro=r) if r else {})
+    s.res = verificar(s.docs, None, "")
+    s.res[0].append("Licença vencida em 09.12.1982")                             # o que nao e nome precisa continuar
+    antes = [x for x in s.res[0] if x.startswith("Nome")]
+    return antes, s.atualizar(im), s
+for r in ({}, dict(nome="zefranniakolya", alt="zefranniakolyi", digitais="diferentes"), dict(nome="zefranniakolya", alt="")):
+    antes, (fa, av), s = zefran(**r)
+    assert antes and fa == ["Licença vencida em 09.12.1982"], (r, antes, fa)
+    assert sum("confirmado pelo jogo" in x for x in av) == 1 and not any(x.startswith("CONFIRA") for x in av), av
+    assert not [x for x in verificar(s.docs, None, "")[0] if x.startswith("Nome")]          # continua depois da inspecao
+s.docs["visto"] = dict(nome="OUTRAPESSOA")                                       # outro nome continua sendo falha
+assert [x for x in verificar(s.docs, None, "")[0] if x.startswith("Nome")]

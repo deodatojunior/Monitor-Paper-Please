@@ -43,7 +43,7 @@ def veredito(s, falhas, avisos, falta, urgente, cobertos):
             curto(certas[0]) + (f" (e mais {len(certas) - 1})" if len(certas) > 1 else "")
     if s.pode_deter:
         return "DETER", BOTAO
-    if s.rostos.dedos and sum(v < .9 for v in s.rostos.dedos) >= 3:
+    if s.rostos.outra_pessoa():
         return "RECUSAR", "as digitais não batem com o registro"
     if falhas:
         return "CONFERIR", "nome diferente. Peça as digitais: pode ser nome alternativo"

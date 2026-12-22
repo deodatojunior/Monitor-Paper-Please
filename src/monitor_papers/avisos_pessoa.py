@@ -76,7 +76,9 @@ def digitais(p):
     a = []
     if p.dedos:
         ruins = [str(i + 1) for i, v in enumerate(p.dedos) if v < .9]
-        if ruins:
+        if ruins and not p.outra_pessoa():
+            a.append(f"CONFIRA: digitais, não li bem o dedo {', '.join(ruins)}; os outros batem. Deixe a tirinha e o registro na mesa, sem nada por cima")
+        elif ruins:
             a.append(f"CONFIRA: digitais, dedo {', '.join(ruins)} parece diferente do registro. Se for, a pessoa não é quem diz: recuse")
         else:
             a.append("Digitais: os 5 dedos parecem iguais ao registro. Se o nome no registro também bater, foto e descrição diferentes NÃO são motivo para recusar")
