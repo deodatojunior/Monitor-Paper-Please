@@ -610,6 +610,8 @@ assert s.pode_deter and len(r[0]) == 1 and r[0][0].startswith("Selo falso: licen
 s.pode_deter = False
 v = veredito(s, *r, None, False, [])
 assert v == ("DETER", "Selo falso: licença") and "selos válidos no livro" in passos(v, *r)[0], v
+t = ler_tela(abrir("licenca_cedilha"), F)["licenca"]["aparencia"]
+assert t == "CABEÇAPEQUENA" and legivel(t) == "CABEÇA PEQUENA", t
 im = abrir("asilo_vencido")                       # caso real: o vencimento ficou escondido atras de tres falhas de nome
 assert advertencia.ler_papel(abrir("demerito_vencimento"), F)[1] == "Garantia de Asilo: Vencimento inválido(a)"
 f3 = ["Nome fora do registro de digitais: passaporte, vacina ANA. O registro", "Garantia de asilo vencida em 14.12.1982"]

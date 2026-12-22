@@ -104,6 +104,7 @@ for cap, y, t in (("demerito_sexo", 290, "Passaporte:Sexoinválido(a)"), ("demer
     A.append((cap, (290, y, 462, y + 10), (90, 85, 89), "misto", t))
 campo("ident_novas", "identidade", "sobrenome", "ZWEGAT,")       # Z e W, caso real (Petre Zwegat)
 campo("ident_novas", "identidade", "prenome", "PETRE")
+campo("licenca_cedilha", "licenca", "aparencia", "CABEÇAPEQUENA")
 # paginas de paises do livro de regras
 for cap, x0, x1, y, nomes in [
     ("livro_antegria", 326, 420, 202, ["SãoMarmero", "Glorian", "Perdiz"]),
