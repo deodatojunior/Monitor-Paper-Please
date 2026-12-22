@@ -1,5 +1,5 @@
 """Captura somente a janela do Papers, Please (leitura; nao interage com o jogo)."""
-import ctypes
+import ctypes, ntpath
 from ctypes import wintypes
 from PIL import Image, ImageChops
 
@@ -9,9 +9,15 @@ except OSError:
     pass
 u = ctypes.WinDLL("user32")
 g = ctypes.WinDLL("gdi32")
+k = ctypes.WinDLL("kernel32")
 H = ctypes.c_void_p
-u.FindWindowW.restype = H
-u.FindWindowW.argtypes = [wintypes.LPCWSTR, wintypes.LPCWSTR]
+u.FindWindowExW.restype = H
+u.FindWindowExW.argtypes = [H, H, wintypes.LPCWSTR, wintypes.LPCWSTR]
+u.GetWindowThreadProcessId.argtypes = [H, ctypes.POINTER(wintypes.DWORD)]
+k.OpenProcess.restype = H
+k.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+k.QueryFullProcessImageNameW.argtypes = [H, wintypes.DWORD, wintypes.LPWSTR, ctypes.POINTER(wintypes.DWORD)]
+k.CloseHandle.argtypes = [H]
 u.GetDC.restype = H
 u.GetDC.argtypes = [H]
 u.ReleaseDC.argtypes = [H, H]
@@ -29,8 +35,30 @@ g.DeleteDC.argtypes = [H]
 g.GetDIBits.argtypes = [H, H, wintypes.UINT, wintypes.UINT, H, H, wintypes.UINT]
 
 
+TITULO, PROGRAMA = "PapersPlease", "papersplease.exe"
+
+
+def programa(h):
+    """Nome do programa dono da janela. So pergunta o nome ao Windows: nao da acesso a memoria do jogo."""
+    pid = wintypes.DWORD()
+    u.GetWindowThreadProcessId(h, ctypes.byref(pid))
+    p = k.OpenProcess(0x1000, False, pid.value)       # PROCESS_QUERY_LIMITED_INFORMATION
+    if not p:
+        return ""
+    try:
+        n, t = ctypes.create_unicode_buffer(1024), wintypes.DWORD(1024)
+        return ntpath.basename(n.value).lower() if k.QueryFullProcessImageNameW(p, 0, n, ctypes.byref(t)) else ""
+    finally:
+        k.CloseHandle(p)
+
+
 def janela():
-    return u.FindWindowW(None, "PapersPlease")
+    """Janela do jogo. O titulo nao basta: uma pasta aberta pode ter o mesmo nome."""
+    h = None
+    while h := u.FindWindowExW(None, h, None, TITULO):
+        if programa(h) == PROGRAMA:
+            return h
+    return None
 
 
 def capturar():

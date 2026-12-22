@@ -1,10 +1,34 @@
 """Tudo o que o monitor grava na pasta dados."""
-import json, os, time
+import functools, json, os, time, traceback
 from .caminhos import SAIDA
 from .captura import MESA, dif
 from .documentos import inspecao
 
 
+def registrar_erro(e):
+    """Anota o erro em dados/erros.txt (fora do Git: tem caminhos do computador)."""
+    try:
+        os.makedirs(SAIDA, exist_ok=True)
+        arq = os.path.join(SAIDA, "erros.txt")
+        novo = not os.path.exists(arq) or os.path.getsize(arq) > 200_000
+        with open(arq, "w" if novo else "a", encoding="utf-8") as f:
+            f.write(time.strftime("%d.%m.%Y %H:%M:%S\n") + "".join(traceback.format_exception(e)) + "\n")
+    except OSError:
+        pass
+
+
+def sem_travar(f):
+    """Gravacao automatica: se o disco falhar, anota e o monitor continua lendo."""
+    @functools.wraps(f)
+    def g(*a, **k):
+        try:
+            return f(*a, **k)
+        except OSError as e:
+            registrar_erro(e)
+    return g
+
+
+@sem_travar
 def guardar_amostra(im, estado):
     """Guarda telas com algo que o leitor ainda nao conhece (maximo 60)."""
     pasta = os.path.join(SAIDA, "amostras")
@@ -15,6 +39,7 @@ def guardar_amostra(im, estado):
         estado["m"] = mesa
 
 
+@sem_travar
 def guardar_corpo(im, s, pasta=os.path.join(SAIDA, "revistas"), maximo=30):
     """Guarda uma vez cada lado de um corpo que ainda nao tem referencia, para ensinar depois."""
     r = s.rostos.rev
@@ -23,9 +48,11 @@ def guardar_corpo(im, s, pasta=os.path.join(SAIDA, "revistas"), maximo=30):
     s.corpos.append(r)
     os.makedirs(pasta, exist_ok=True)
     if len(os.listdir(pasta)) < maximo:
-        im.save(os.path.join(pasta, time.strftime("%Y%m%d_%H%M%S_") + s.docs.get("passaporte", {}).get("sexo", "x") + ".png"))
+        sexo = s.docs.get("passaporte", {}).get("sexo")
+        im.save(os.path.join(pasta, time.strftime("%Y%m%d_%H%M%S_") + (sexo if sexo in ("M", "F") else "x") + ".png"))
 
 
+@sem_travar
 def guardar_ultima(anterior, pasta=os.path.join(SAIDA, "ultimas"), maximo=12):
     """Guarda sozinho a ultima tela de cada pessoa (e a que mostra a foto), para investigar uma advertencia depois."""
     os.makedirs(pasta, exist_ok=True)

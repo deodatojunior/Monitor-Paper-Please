@@ -3,7 +3,7 @@ import ctypes, time
 from . import advertencia
 from .captura import MESA, capturar, dif, nativo
 from .documentos import inspecao
-from .gravacao import guardar_amostra, guardar_corpo, marcar_erro
+from .gravacao import guardar_amostra, guardar_corpo, marcar_erro, registrar_erro
 from .leitor import carregar
 from .painel import CH_T, CH_V, L_T, L_V, Painel, caber, montar
 from .pendencias import cobertos, faltando
@@ -17,7 +17,7 @@ ATENCAO = (REVISTAR, "CONFIRA")     # avisos que deixam a janela amarela
 def main(segundos=None):
     s = Sessao(carregar())
     s.guardar = True
-    est = {"ant": None, "f8": False, "f9": False, "adv": None}
+    est = {"ant": None, "f8": False, "f9": False, "adv": None, "erro": None}
     t = Painel(lambda: t.raiz.destroy())
     t.mostrar("Aguardando a mesa parar...")
     u = ctypes.windll.user32
@@ -32,7 +32,8 @@ def main(segundos=None):
             try:
                 marcar_erro(nativo(capturar()), s, t.texto())
                 t.recado("MARCADO", True)
-            except (RuntimeError, OSError):
+            except Exception as e:
+                registrar_erro(e)
                 t.recado("NÃO\nGUARDEI", False)
         est["f9"] = ap
         t.raiz.after(50, tecla)
@@ -71,10 +72,18 @@ def main(segundos=None):
                               "#ff9988" if falhas or urgente else "#ffcc66" if atencao else "#eeeeee")
                     if not inspecao(im) and ("passaporte" not in s.docs or "pais" not in s.docs["passaporte"] or any("Letras" in a for a in avisos)):
                         guardar_amostra(im, est)
-            est["ant"] = mesa
+            est["ant"], est["erro"] = mesa, None
         except RuntimeError as e:
             t.mostrar(str(e))
-        t.raiz.after(600, ciclo)
+        except Exception as e:                    # nunca deixar na tela a resposta de antes
+            s.veredito = None
+            t.mostrar("ERRO NO MONITOR: decida você mesmo", "Continuo tentando ler. Se não voltar, feche e abra o monitor.",
+                      "Detalhes em dados/erros.txt", "CONFERIR")
+            if repr(e) != est["erro"]:            # o mesmo erro repetido e anotado uma vez so
+                est["erro"] = repr(e)
+                registrar_erro(e)
+        finally:
+            t.raiz.after(600, ciclo)
 
     tecla()
     ciclo()

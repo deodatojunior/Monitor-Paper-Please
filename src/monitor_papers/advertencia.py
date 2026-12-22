@@ -3,6 +3,7 @@ import json, os, time
 from PIL import Image
 from .caminhos import RECURSOS, SAIDA
 from .documentos import achar
+from .gravacao import sem_travar
 from .leitor import carregar, segmentos
 
 MARCA = Image.open(os.path.join(RECURSOS, "marcas", "demerito.png")).convert("RGB")
@@ -73,18 +74,24 @@ def nome_de(resumo):
     return " ".join(reversed(n.split(","))) if "," in n else "pessoa sem passaporte lido"
 
 
-def guardar(im, motivo, anterior, pasta=PASTA):
-    """Guarda papel, ultima tela, tela da foto e tudo o que foi lido. Devolve o texto para mostrar."""
+@sem_travar
+def gravar(im, motivo, anterior, pasta):
     os.makedirs(pasta, exist_ok=True)
     nome = os.path.join(pasta, time.strftime("%Y%m%d_%H%M%S"))
     im.save(nome + "_papel.png")
-    resumo = anterior[1] if anterior else {}
     if anterior:
         anterior[0].save(nome + ".png")
         if anterior[2]:
             anterior[2].save(nome + "_foto.png")
     with open(nome + ".json", "w", encoding="utf-8") as f:
-        json.dump(dict(motivo=motivo, **resumo), f, ensure_ascii=False, indent=1)
+        json.dump(dict(motivo=motivo, **(anterior[1] if anterior else {})), f, ensure_ascii=False, indent=1)
+    return True
+
+
+def guardar(im, motivo, anterior, pasta=PASTA):
+    """Guarda papel, ultima tela, tela da foto e tudo o que foi lido. Devolve o texto para mostrar."""
+    resumo = anterior[1] if anterior else {}
+    fim = "Caso guardado em advertencias" if gravar(im, motivo, anterior, pasta) else "NÃO consegui guardar o caso"
     v = resumo.get("veredito")
     return (f"ADVERTÊNCIA: {motivo}\nPessoa: {nome_de(resumo)}\n"
-            f"O monitor tinha dito: {': '.join(v) if v else 'nada (não li os documentos)'}\nCaso guardado em advertencias")
+            f"O monitor tinha dito: {': '.join(v) if v else 'nada (não li os documentos)'}\n{fim}")
