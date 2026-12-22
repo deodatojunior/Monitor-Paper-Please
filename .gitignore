@@ -1,5 +1,9 @@
 __pycache__/
+*.egg-info/
+build/
+dist/
+.venv/
 # telas temporarias que o monitor grava sozinho
-amostras/
-ultimas/
-revistas/
+dados/amostras/
+dados/ultimas/
+dados/revistas/

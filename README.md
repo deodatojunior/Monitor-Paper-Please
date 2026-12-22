@@ -3,6 +3,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/deodatojunior/Monitor-Paper-Please/actions/workflows/testes.yml"><img alt="Testes" src="https://img.shields.io/github/actions/workflow/status/deodatojunior/Monitor-Paper-Please/testes.yml?branch=main&style=flat-square&label=testes"></a>
   <img alt="Windows" src="https://img.shields.io/badge/Windows-10%20%7C%2011-3a4a66?style=flat-square">
   <img alt="Python" src="https://img.shields.io/badge/Python-3.14-3a4a66?style=flat-square">
   <img alt="Modo Persistência" src="https://img.shields.io/badge/Modo-Persist%C3%AAncia-227744?style=flat-square">
@@ -42,13 +43,13 @@ Ele só **olha a tela**. Não altera o jogo, não lê a memória dele e nunca ca
 git clone https://github.com/deodatojunior/Monitor-Paper-Please.git
 ```
 
-**2.** Dentro da pasta do projeto, instale a única dependência:
+**2.** Dentro da pasta do projeto, instale o monitor (a única dependência é o Pillow):
 
 ```powershell
-python -m pip install -r requirements.txt
+python -m pip install -e .
 ```
 
-**3.** Abra o jogo e dê dois cliques em **`Abrir monitor.bat`**.
+**3.** Abra o jogo e dê dois cliques em **`Abrir monitor.bat`**. Pelo terminal, o comando é `monitor-papers`.
 
 O painel aparece sobre o mapa, à direita da cabine. O megafone, o relógio, a pontuação e a mesa ficam livres.
 
@@ -57,7 +58,7 @@ O painel aparece sobre o mapa, à direita da cabine. O megafone, o relógio, a p
 | Tecla | O que faz |
 |:---:|---|
 | **F8** | Oculta ou mostra o painel (útil para ver o mapa durante um ataque) |
-| **F9** | Marca um erro: guarda a tela em `correcoes/` para corrigir depois |
+| **F9** | Marca um erro: guarda a tela em `dados/correcoes/` para corrigir depois |
 | **X** | Fecha o monitor |
 
 ## Como usar
@@ -125,35 +126,42 @@ flowchart LR
 
 O jogo é feito em pixel art, então cada letra tem sempre o mesmo desenho. O monitor reduz a tela ao tamanho original de 570 x 320 pixels e **reconhece cada letra pixel por pixel**, sem inteligência artificial e sem internet. Letra desconhecida vira `?`, e nunca um palpite.
 
-<details>
-<summary><b>Arquivos do projeto</b></summary>
+## Estrutura do projeto
 
-| Arquivo | Função |
-|---|---|
-| `monitor.py` | Programa principal |
-| `painel.py` | Painel sobre o jogo |
-| `captura.py`, `coletor.py` | Foto da janela e redução para pixels originais |
-| `leitor.py`, `fonte.json`, `treinar.py` | Leitura das letras e aprendizado de novas |
-| `documentos.py` | Posição de cada campo em cada documento |
-| `regras.py`, `veredito.py` | Regras do livro e decisão final |
-| `selos.py`, `rostos.py`, `digitais.py`, `nomes.py` | Selos, rostos, digitais e sexo pelo nome |
-| `entrevista.py`, `comparacao.py`, `advertencia.py` | Áudio transcrito, respostas da inspeção e advertências |
-| `testar.py` | Testes com telas reais de partidas |
-| `capturas/`, `partidas/`, `correcoes/` | Telas usadas no treino e nos testes |
-
-</details>
+```text
+Monitor-Paper-Please/
+├── Abrir monitor.bat        atalho para abrir
+├── pyproject.toml           configuração e dependências
+├── src/monitor_papers/      o monitor
+│   ├── monitor.py           ciclo principal
+│   ├── painel.py            painel sobre o jogo
+│   ├── captura.py           foto da janela do jogo
+│   ├── leitor.py            leitura das letras
+│   ├── documentos.py        posição dos campos em cada documento
+│   ├── regras.py            regras do livro
+│   ├── veredito.py          decisão e passos
+│   ├── selos.py, rostos.py, digitais.py, nomes.py
+│   ├── entrevista.py, comparacao.py, advertencia.py
+│   └── recursos/            letras e marcas que ele reconhece
+├── testes/                  testes e telas reais de partidas
+├── ferramentas/             aprender letras novas e gravar partidas
+├── dados/                   o que o monitor grava enquanto você joga
+└── docs/                    imagens deste README
+```
 
 ### Testes
 
 ```powershell
-python testar.py
+python testes/testar.py
 ```
 
-Deve terminar com `TODOS OS TESTES PASSARAM`.
+Deve terminar com `TODOS OS TESTES PASSARAM`. Eles também rodam sozinhos no GitHub a cada envio.
+
+Para ensinar uma letra nova, acrescente a tela em `testes/telas/capturas/` e o texto certo em `ferramentas/treinar.py`, e rode `python ferramentas/treinar.py`.
 
 ## Encontrou um erro?
 
-Aperte **F9** com o erro na tela e abra uma [issue](https://github.com/deodatojunior/Monitor-Paper-Please/issues) com a imagem criada em `correcoes/` e o que o jogo respondeu.
+Aperte **F9** com o erro na tela e abra uma [issue](https://github.com/deodatojunior/Monitor-Paper-Please/issues) com a imagem criada em `dados/correcoes/` e o que o jogo respondeu.
 
 ---
 

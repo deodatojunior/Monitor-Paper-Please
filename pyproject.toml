@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "monitor-papers"
+description = "Painel que lê os documentos do Papers, Please na tela e aponta as falhas enquanto você joga"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["pillow>=11"]
+dynamic = ["version"]
+classifiers = [
+    "Natural Language :: Portuguese (Brazilian)",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3",
+]
+
+[project.urls]
+Repository = "https://github.com/deodatojunior/Monitor-Paper-Please"
+
+[project.gui-scripts]
+monitor-papers = "monitor_papers.__main__:iniciar"
+
+[tool.setuptools.dynamic]
+version = { attr = "monitor_papers.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+monitor_papers = ["recursos/*.json", "recursos/marcas/*.png"]

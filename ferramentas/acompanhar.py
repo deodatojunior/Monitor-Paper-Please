@@ -1,14 +1,15 @@
 """Acompanha a partida: guarda telas novas e o que o monitor concluiu em cada uma."""
 import json, os, sys, time
-from captura import capturar
-from coletor import MESA, dif, nativo
-from documentos import inspecao
-from leitor import carregar
-from monitor import Sessao
+from monitor_papers.captura import capturar
+from pastas import PARTIDAS
+from monitor_papers.captura import MESA, dif, nativo
+from monitor_papers.documentos import inspecao
+from monitor_papers.leitor import carregar
+from monitor_papers.monitor import Sessao
 
 
 def main(maximo, minutos):
-    pasta = os.path.join("partidas", time.strftime("%Y%m%d_%H%M%S"))
+    pasta = os.path.join(PARTIDAS, time.strftime("%Y%m%d_%H%M%S"))
     os.makedirs(pasta)
     s, ant, salvos, erro = Sessao(carregar()), None, [], None
     n, fim = 0, time.time() + minutos * 60

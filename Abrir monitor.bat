@@ -1,3 +1,4 @@
 @echo off
 cd /d "%~dp0"
-start "" pythonw monitor.py
+set "PYTHONPATH=%~dp0src"
+start "" pythonw -m monitor_papers

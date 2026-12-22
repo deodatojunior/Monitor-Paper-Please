@@ -1,7 +1,7 @@
 """Captura somente a janela do Papers, Please (leitura; nao interage com o jogo)."""
 import ctypes
 from ctypes import wintypes
-from PIL import Image
+from PIL import Image, ImageChops
 
 try:
     ctypes.windll.shcore.SetProcessDpiAwareness(2)
@@ -59,6 +59,21 @@ def capturar():
         g.DeleteDC(mem)
         u.ReleaseDC(h, dc)
     return Image.frombuffer("RGB", (w, a), buf, "raw", "BGRX", 0, 1).copy()
+
+
+ESCALA, OX, OY = 3, 105, 60          # calibrado para 1920x1080
+MESA = (180, 105, 558, 296)          # area da mesa em pixels nativos (570x320)
+
+
+def nativo(im):
+    if im.size != (1920, 1080):
+        raise RuntimeError(f"Resolução {im.size} ainda não calibrada")
+    return im.crop((OX, OY, OX + 1710, OY + 960)).resize((570, 320), Image.NEAREST)
+
+
+def dif(a, b):
+    d = ImageChops.difference(a, b).convert("L").point(lambda v: 255 if v > 24 else 0)
+    return d.histogram()[255] / (d.width * d.height)
 
 
 if __name__ == "__main__":
