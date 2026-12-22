@@ -581,6 +581,29 @@ assert not s.temporario
 s.docs = dict(licenca=dict(nacionalidade="KOLECHIA"))
 s.desde = 0
 assert "VISTO TEMPORÁRIO" in faltando(s, 111)[0]
+s = Sessao(F)                                     # caso real: Armenansky Abbot, distrito LENDIFORME (o certo e Lendiforma)
+r = s.atualizar(abrir("distrito_errado"))
+v = veredito(s, *r, None, False, [])
+assert s.pode_deter and v[0] == "DETER" and "LENDIFORME" in v[1], v
+assert "aperte DETER" in passos(v, *r, s.pode_deter)[0]
+s.pode_deter = False                              # antes de apontar: diz o que apontar
+v = veredito(s, *r, None, False, [])
+assert v[0] == "DETER" and "distritos no livro" in passos(v, *r)[0], passos(v, *r)
+s.docs, s.pode_deter = dict(passaporte={}), True
+assert veredito(s, [], [], None, False, [])[0] == "DETER"
+assert veredito(s, ["Passaporte vencido em 02.01.1983"], [], None, False, [])[0] == "DETER"
+s = Sessao(F)
+s.atualizar(abrir("registro_sem_alt_2"))
+assert s.pode_deter
+s.atualizar(abrir("cidade_errada"))
+assert not s.pode_deter
+s = Sessao(F)                                     # caso real: Stefani Ivers, numero do passaporte x vacina
+r = s.atualizar(abrir("numero_errado"))
+v = veredito(s, *r, None, False, [])
+assert s.pode_deter and v[0] == "DETER" and "FJSVW-7S559" in v[1] and "aperte DETER" in passos(v, *r, True)[0], v
+s.pode_deter = False
+v = veredito(s, *r, None, False, [])
+assert v[0] == "DETER" and "número em passaporte" in passos(v, *r)[0], v
 im = abrir("asilo_vencido")                       # caso real: o vencimento ficou escondido atras de tres falhas de nome
 assert advertencia.ler_papel(abrir("demerito_vencimento"), F)[1] == "Garantia de Asilo: Vencimento inválido(a)"
 f3 = ["Nome fora do registro de digitais: passaporte, vacina ANA. O registro", "Garantia de asilo vencida em 14.12.1982"]

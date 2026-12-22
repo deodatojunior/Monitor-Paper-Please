@@ -7,6 +7,10 @@ NEUTRO = ("A altura não bate", "O jogo confirmou", "Digitais: os 5", "Nome alte
 LICENCA = ("aparencia", "motivo", "estadia", "altura")
 
 
+FALSO = ("Cidade", "Distrito inexistente", "Número diferente")               # apontar libera o botao DETER (confirmado no jogo)
+BOTAO = "o jogo confirmou a discrepância e liberou o botão"
+
+
 def curto(t):
     for ini in ("CONFIRA: ", "FALHA: "):
         t = t.removeprefix(ini)
@@ -17,7 +21,7 @@ def curto(t):
 
 def ordenar(falhas):
     """Primeiro o que e certo (data, selo, cidade, numero); por ultimo o nome, que depende de digitais e da minha leitura."""
-    return sorted(falhas, key=lambda x: (not x.startswith("CONTRABANDO"), not x.startswith("Cidade"), not x.startswith("Sexo errado"), x.startswith("Nome")))
+    return sorted(falhas, key=lambda x: (not x.startswith("CONTRABANDO"), not x.startswith(FALSO), not x.startswith("Sexo errado"), x.startswith("Nome")))
 
 
 def veredito(s, falhas, avisos, falta, urgente, cobertos):
@@ -34,9 +38,11 @@ def veredito(s, falhas, avisos, falta, urgente, cobertos):
     # nome diferente sozinho pode ser nome alternativo: so o registro de digitais decide
     certas = [x for x in ordenar(falhas) if not x.startswith("Nome diferente:") or R.get("digitais") == "diferentes"]
     if certas:
-        # cidade de outro pais e passaporte falso: apontar libera o DETER (caso real: Ilkka Savovski, detido sem multa)
-        return "DETER" if certas[0].startswith("Cidade") else "RECUSAR", \
+        # cidade, distrito ou numero errado e documento falso: apontar libera o DETER (caso real: Ilkka Savovski, detido sem multa)
+        return "DETER" if certas[0].startswith(FALSO) or s.pode_deter else "RECUSAR", \
             curto(certas[0]) + (f" (e mais {len(certas) - 1})" if len(certas) > 1 else "")
+    if s.pode_deter:
+        return "DETER", BOTAO
     if s.rostos.dedos and sum(v < .9 for v in s.rostos.dedos) >= 3:
         return "RECUSAR", "as digitais não batem com o registro"
     if falhas:
@@ -112,10 +118,12 @@ def apontar(t):
     return next((p for c, p in PARES if t.startswith(c)), None)
 
 
-def passos(v, falhas, avisos):
+def passos(v, falhas, avisos, botao=False):
     """Linhas com a ordem certa. O jogo so aceita bem a recusa depois de achar o motivo e carimbar a razao."""
     if not v or v[0] not in ("RECUSAR", "CONFERIR", "DETER"):
         return []
+    if v[0] == "DETER" and botao:
+        return ["1) Discrepância confirmada pelo jogo: aperte DETER", "   Se preferir só recusar: carimbe a RAZÃO e depois RECUSADO"]
     falhas = ordenar(falhas)
     graves = [x for x in falhas if v[0] != "RECUSAR" or not x.startswith("Nome diferente:")] or list(falhas)
     if v[0] == "RECUSAR" and graves and graves[0].startswith("Sem passaporte"):
@@ -129,7 +137,7 @@ def passos(v, falhas, avisos):
     l1 = f"1) Inspecione e aponte: {par}"
     outras = "; ".join(curto(x) for x in graves[1:])
     outras = [f"Falhas também: {outras}"] if outras else []
-    if v[0] == "DETER" and graves and graves[0].startswith("Cidade"):
+    if v[0] == "DETER" and graves and graves[0].startswith(FALSO):
         return [l1, "2) Aperte DETER (o botão aparece depois de apontar)", "   Sem o botão: carimbe a RAZÃO e depois RECUSADO"] + outras
     if v[0] == "DETER" or "PROCURADO" in v[1]:
         return [l1, "2) Se for mesmo, use DETER", "   Sem o botão: carimbe a RAZÃO e depois RECUSADO"]

@@ -108,6 +108,8 @@ MARCAS = {n: Image.open(os.path.join(AQUI, "marcas", n + ".png")).convert("RGB")
 
 M_TEMPORARIO = Image.open(os.path.join(AQUI, "marcas", "temporario.png")).convert("RGB")      # papel para recusar quem nao tem passaporte
 
+M_DETER = Image.open(os.path.join(AQUI, "marcas", "botao_deter.png")).convert("RGB")      # so aparece quando o jogo confirma a discrepancia
+
 
 def achar(im, marca):
     """Posicao exata da marca na mesa, ou None."""

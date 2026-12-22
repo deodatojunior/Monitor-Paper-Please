@@ -2,7 +2,7 @@
 import ctypes, json, os, sys, time
 from captura import capturar
 from coletor import nativo, dif, MESA
-from documentos import AQUI, M_TEMPORARIO, achar, balanca, inspecao, ler_tela, relogio
+from documentos import AQUI, M_DETER, M_TEMPORARIO, achar, balanca, inspecao, ler_tela, relogio
 from leitor import carregar
 import advertencia
 from comparacao import comparado, cores_rosto, nome_registro, resolvido, rosto_claro
@@ -25,7 +25,7 @@ class Sessao:
         self.tela = self.tela_foto = self.anterior = None
         self.vazia, self.ult = 0, None           # quadros seguidos sem ninguem; ultimo quadro visto
         self.papel, self.veredito = advertencia.Papel(), None
-        self.temporario = False
+        self.temporario = self.pode_deter = False
         self.corpos = []                         # corpos desconhecidos ja guardados
         self.conferido, self.cores = set(), set()      # o que o jogo confirmou; cores do rosto na luz normal
         self.guardar = False                     # o monitor liga; os testes nao gravam
@@ -69,6 +69,7 @@ class Sessao:
             self.conferido, self.cores, self.corpos = set(), set(), []
             self.rostos.nova_pessoa()
             self.entrevista = Entrevista()
+            self.pode_deter = False       # o botao DETER esta na mesa
             self.temporario = False       # o jogo deu o visto temporario: a pessoa nao tem passaporte
             self.desde = None             # quando o primeiro documento foi visto
 
@@ -114,6 +115,7 @@ class Sessao:
         if sr and sp in ("M", "F") and sp != sr:
             nome = {"M": "HOMEM", "F": "MULHER"}
             falhas.insert(0, f"Sexo errado: passaporte diz {nome[sp]}, a revista mostra {nome[sr]}")
+        self.pode_deter = bool(achar(im, M_DETER))
         self.temporario = self.temporario or bool(achar(im, M_TEMPORARIO))
         if self.temporario and "passaporte" not in self.docs:
             falhas.insert(0, "Sem passaporte: recuse no visto temporário")
@@ -276,7 +278,7 @@ def main(segundos=None):
                     if not inspecao(im) or s.conferido or s.docs.get("registro", {}).get("confirmado"):
                         s.veredito = veredito(s, falhas, avisos, falta, urgente, cob)
                     atencao = any(x.startswith(ATENCAO) for x in avisos)
-                    textos = montar(s.veredito, passos(s.veredito, falhas, avisos), falhas, avisos, falta, urgente,
+                    textos = montar(s.veredito, passos(s.veredito, falhas, avisos, s.pode_deter), falhas, avisos, falta, urgente,
                                     [n for n in s.docs if n != "registro"], cob)
                     t.mostrar(*textos, s.veredito[0] if s.veredito else None,
                               "#ff9988" if falhas or urgente else "#ffcc66" if atencao else "#eeeeee")
