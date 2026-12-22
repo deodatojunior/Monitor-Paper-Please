@@ -1,0 +1,101 @@
+{
+ "monitor": [
+  "FALTA LER: Letras ainda não aprendidas: visto/ramo",
+  "(ADMINISTRA?ÃO)",
+  "Letras ainda não aprendidas: visto/ramo (ADMINISTRA?ÃO)  •  Olhe o rosto: passaporte diz SEXO F",
+  "(MULHER)",
+  "Olhe o rosto: a licença diz CABELO LISO. Se não bater, peça as digitais  •  Lidos: visto, vacina, passaporte, licenca"
+ ],
+ "veredito": [
+  "FALTA LER",
+  "Letras ainda não aprendidas: visto/ramo (ADMINISTRA?ÃO)"
+ ],
+ "resultado": [
+  [],
+  [
+   "Letras ainda não aprendidas: visto/ramo (ADMINISTRA?ÃO)",
+   "Olhe o rosto: passaporte diz SEXO F (MULHER)",
+   "Olhe o rosto: a licença diz CABELO LISO. Se não bater, peça as digitais"
+  ]
+ ],
+ "docs": {
+  "visto": {
+   "selo": "valido",
+   "validade": "01.08.1983",
+   "nome": "KRISTOPHERLIVINUSK",
+   "ramo": "ADMINISTRA?ÃO"
+  },
+  "vacina": {
+   "nome": "KRISTOPHERLIVINUSK",
+   "numero": "Q990M-6NA4J",
+   "data1": "19.11.81",
+   "vacina1": "SARAMPO",
+   "data2": "20.11.81",
+   "vacina2": "PÓLIO",
+   "data3": "22.11.81",
+   "vacina3": "HPV"
+  },
+  "passaporte": {
+   "pais": "FED.UNIDA",
+   "nascimento": "09.02.1956",
+   "sexo": "F",
+   "cidade": "Koristópolis",
+   "validade": "21.04.1984",
+   "nome": "Livinusk,Kristopher",
+   "numero": "Q990M-6NA4J"
+  },
+  "licenca": {
+   "selo": "valido",
+   "nome": "KRISTOPHERLIVINUSK",
+   "nacionalidade": "FED.UNIDA",
+   "numero": "Q990M-6NA4J",
+   "motivo": "TRABALHO",
+   "estadia": "6MESES",
+   "altura": "172cm",
+   "peso": "60kg",
+   "aparencia": "CABELOLISO",
+   "validade": "21.01.1983"
+  }
+ },
+ "entrevista": [
+  "Trabalho.",
+  "Vouficarseismeses."
+ ],
+ "foto": 0.74,
+ "revista": null,
+ "alturas": [
+  175,
+  175,
+  174,
+  172,
+  172,
+  172,
+  175,
+  175,
+  175,
+  172,
+  172,
+  175,
+  175,
+  175,
+  172,
+  175,
+  175,
+  173,
+  172,
+  172,
+  175
+ ],
+ "procurados": {
+  "rosto": [
+   0.28,
+   0.39,
+   0.3
+  ],
+  "foto": [
+   0.49,
+   0.49,
+   0.41
+  ]
+ }
+}

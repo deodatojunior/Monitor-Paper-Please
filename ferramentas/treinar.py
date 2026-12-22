@@ -82,6 +82,7 @@ campo("uf_02", "licenca", "aparencia", "CABELOCHANEL")
 campo("visto_01", "visto", "nome", "ALEXANDERKNAPIK")
 campo("visto_01", "visto", "ramo", "OPERARIADO")
 campo("visto_01", "visto", "validade", "01.08.1983")
+campo("sint_visto_cedilha", "visto", "ramo", "ÇPERARIADO")      # a ponta do Ç cai na linha do formulario
 A.append(("visto_02", (150,298,165,303), TINTA_DATA, "data", "82"))
 A.append(("peso_98", (150,298,165,303), TINTA_DATA, "data", "98"))
 campo("visto_04", "passaporte", "nome", "Knapik,Alexander", "REPUBLIA")

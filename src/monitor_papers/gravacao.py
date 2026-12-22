@@ -29,14 +29,15 @@ def sem_travar(f):
 
 
 @sem_travar
-def guardar_amostra(im, estado):
-    """Guarda telas com algo que o leitor ainda nao conhece (maximo 60)."""
-    pasta = os.path.join(SAIDA, "amostras")
+def guardar_amostra(im, estado, pasta=os.path.join(SAIDA, "amostras"), maximo=60):
+    """Guarda telas com algo que o leitor ainda nao conhece (as 60 mais novas)."""
     os.makedirs(pasta, exist_ok=True)
     mesa = im.crop(MESA)
-    if len(os.listdir(pasta)) < 60 and (estado.get("m") is None or dif(mesa, estado["m"]) > .02):
+    if estado.get("m") is None or dif(mesa, estado["m"]) > .02:
         im.save(os.path.join(pasta, time.strftime("%Y%m%d_%H%M%S.png")))
         estado["m"] = mesa
+        for velha in sorted(x for x in os.listdir(pasta) if x.endswith(".png"))[:-maximo]:
+            os.remove(os.path.join(pasta, velha))
 
 
 @sem_travar

@@ -12,6 +12,12 @@ log = lambda: open(os.path.join(tmp, "erros.txt"), encoding="utf-8").read()
 s = types.SimpleNamespace(rostos=types.SimpleNamespace(rev=(None, 2000)), corpos=[], docs=dict(passaporte=dict(sexo="?")))
 gravacao.guardar_corpo(vazia, s, os.path.join(tmp, "corpos"))     # sexo ilegivel virava nome de arquivo invalido
 assert [x[-6:] for x in os.listdir(os.path.join(tmp, "corpos"))] == ["_x.png"]
+cheia = os.path.join(tmp, "amostras")            # pasta cheia: entra a nova e sai a mais velha
+os.makedirs(cheia)
+for i in range(3):
+    vazia.save(os.path.join(cheia, f"20260101_00000{i}.png"))
+gravacao.guardar_amostra(vazia, {}, cheia, 3)
+assert len(os.listdir(cheia)) == 3 and "20260101_000000.png" not in os.listdir(cheia), os.listdir(cheia)
 s.corpos = []
 gravacao.guardar_corpo(vazia, s, ruim)
 gravacao.guardar_ultima((vazia, {}, None), ruim)

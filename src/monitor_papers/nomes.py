@@ -1,11 +1,11 @@
 """Primeiros nomes que costumam ser de homem ou de mulher. Serve so de pista: nome ambiguo ou desconhecido fica de fora."""
 H = """aaron adam adolf adrian albert aldo alek aleksander aleksandr aleksei alexander alexei alfred ali anatoly anders andre andrei
 andrew andrey anton antonio aron arthur artur atticus august bart benjamin bernard bogdan boris brian bruno carl carlos casper charles
-christian christof christoph claude constantin damian daniel david denis dieter dimitri dmitri dmitry dominik edgar eduard edward egor
+christian christof christoffer christoph christopher claude constantin damian daniel david denis dieter dimitri dmitri dmitry dominik edgar eduard edward egor
 emil enrique eric erik ernst eugene evgeny fabian felix feodor filip francis franz fred frederic frederick frederik fyodor gabriel
 georg george gerard gregor gregory grigori gunther gustav hans harald harold heinrich helmut henrik henry herman hugo igor ilya isaac
 itticus ivan jacob jacques jakob jakub james jaroslav jerome johan johann johannes john jonas jonathan jorge josef joseph juan julian
-jurgen karl kaspar klaus konrad konstantin kristof kurt lars lazlo laszlo leon leonid leopold lev louis luca lucas ludwig lukas marcel
+jurgen karl kaspar klaus konrad konstantin kristof kristofer kristoffer kristopher kurt lars lazlo laszlo leon leonid leopold lev louis luca lucas ludwig lukas marcel
 marco marcus marek mario mark marko markus martin mateo mathias matthew max maxim michael michal miguel mihail mikael mikhail mikkel
 miklos milan milos miroslav nathan nicholas nicolai nicolas niels nikolai nikolas nils olaf oleg oliver oscar oskar otto pablo pavel
 pawel pedro per peter petko petr philip pierre piotr rafal rafael ralph raymond rene richard robert roger roland roman rudolf ruslan

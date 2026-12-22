@@ -139,3 +139,4 @@ assert "licenca/nome" in cobertos(ler_tela(im, F))
 im = abrir("perna_y_data")                        # caso real: Natanya Winchova, a perna do y entrava na data e o M do numero era cortado
 p = ler_tela(im, F)["passaporte"]
 assert (p["nascimento"], p["numero"]) == ("23.10.1933", "MC6M2-TUNPW") and rodar(im) == ([], []), (p, rodar(im))
+assert ler_tela(abrir("sint_visto_cedilha"), F)["visto"]["ramo"] == "ÇPERARIADO"      # caso real: visto de ADMINISTRAÇÃO

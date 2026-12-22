@@ -73,3 +73,4 @@ assert legivel("CABELOCHANELANELADO") == "CABELO CHANEL ANELADO" and legivel("CA
 t = ler_tela(abrir("licenca_cedilha"), F)["licenca"]["aparencia"]
 assert t == "CABEÇAPEQUENA" and legivel(t) == "CABEÇA PEQUENA", t
 assert legivel("ACIMADOPESO") == "ACIMA DO PESO"
+assert sexo("Livinusk,Kristopher", "F")[0].startswith("CONFIRA") and sexo("Livinusk,Kristopher", "M")[0].startswith("Olhe o rosto")
