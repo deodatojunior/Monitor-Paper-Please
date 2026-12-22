@@ -118,6 +118,8 @@ def passos(v, falhas, avisos):
         return []
     falhas = ordenar(falhas)
     graves = [x for x in falhas if v[0] != "RECUSAR" or not x.startswith("Nome diferente:")] or list(falhas)
+    if v[0] == "RECUSAR" and graves and graves[0].startswith("Sem passaporte"):
+        return ["1) Carimbe a RAZÃO no visto temporário", "2) Carimbe RECUSADO no mesmo papel", "3) Devolva junto com os outros documentos"]
     fila = graves + [x for x in avisos if x.startswith(("CONFIRA", "REVISTE"))]
     if "PROCURADO" in v[1]:
         fila = [x for x in fila if "PROCURADO" in x]

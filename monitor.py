@@ -2,7 +2,7 @@
 import ctypes, json, os, sys, time
 from captura import capturar
 from coletor import nativo, dif, MESA
-from documentos import AQUI, balanca, inspecao, ler_tela, relogio
+from documentos import AQUI, M_TEMPORARIO, achar, balanca, inspecao, ler_tela, relogio
 from leitor import carregar
 import advertencia
 from comparacao import comparado, cores_rosto, nome_registro, resolvido, rosto_claro
@@ -25,6 +25,7 @@ class Sessao:
         self.tela = self.tela_foto = self.anterior = None
         self.vazia, self.ult = 0, None           # quadros seguidos sem ninguem; ultimo quadro visto
         self.papel, self.veredito = advertencia.Papel(), None
+        self.temporario = False
         self.corpos = []                         # corpos desconhecidos ja guardados
         self.conferido, self.cores = set(), set()      # o que o jogo confirmou; cores do rosto na luz normal
         self.guardar = False                     # o monitor liga; os testes nao gravam
@@ -68,6 +69,7 @@ class Sessao:
             self.conferido, self.cores, self.corpos = set(), set(), []
             self.rostos.nova_pessoa()
             self.entrevista = Entrevista()
+            self.temporario = False       # o jogo deu o visto temporario: a pessoa nao tem passaporte
             self.desde = None             # quando o primeiro documento foi visto
 
     def atualizar(self, im):
@@ -112,6 +114,9 @@ class Sessao:
         if sr and sp in ("M", "F") and sp != sr:
             nome = {"M": "HOMEM", "F": "MULHER"}
             falhas.insert(0, f"Sexo errado: passaporte diz {nome[sp]}, a revista mostra {nome[sr]}")
+        self.temporario = self.temporario or bool(achar(im, M_TEMPORARIO))
+        if self.temporario and "passaporte" not in self.docs:
+            falhas.insert(0, "Sem passaporte: recuse no visto temporário")
         if self.rostos.contra >= 2:
             falhas.insert(0, "CONTRABANDO na revista: há um objeto preso ao corpo. Recuse (ou detenha, se o botão aparecer)")
             avisos = [x for x in avisos if not x.startswith("REVISTE")]
@@ -150,7 +155,8 @@ def faltando(s, agora):
     if agora - s.desde < ESPERA:
         return "Ainda falta abrir: " + ", ".join(f), False
     extra = " (diplomata usa autorização; asilo usa garantia)" if "LICENÇA DE ENTRADA" in f else ""
-    return f"FALHA: FALTA {', '.join(f)}{extra}.\n  1) Está no balcão? Abra na mesa.\n  2) Não está? Inspecione e aponte a regra: {'; '.join(REGRA[n] for n in ids)}.\n  3) Só recuse se a pessoa não entregar", True
+    return f"FALHA: FALTA {', '.join(f)}{extra}.\n  1) Está no balcão? Abra na mesa.\n  2) Não está? Inspecione e aponte a regra: {'; '.join(REGRA[n] for n in ids)}.\n  3) Só recuse se a pessoa não entregar" + (
+        ". Sem passaporte, carimbe no VISTO TEMPORÁRIO" if "passaporte" in ids else ""), True
 
 
 def cobertos(docs):

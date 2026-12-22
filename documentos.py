@@ -106,6 +106,9 @@ MARCAS_PAIS = {n: Image.open(os.path.join(AQUI, "marcas", f"pais_{n}.png")).conv
 MARCAS = {n: Image.open(os.path.join(AQUI, "marcas", n + ".png")).convert("RGB") for n in DOCS}
 
 
+M_TEMPORARIO = Image.open(os.path.join(AQUI, "marcas", "temporario.png")).convert("RGB")      # papel para recusar quem nao tem passaporte
+
+
 def achar(im, marca):
     """Posicao exata da marca na mesa, ou None."""
     w = im.width * 3

@@ -567,6 +567,20 @@ f4 = ["Passaporte vencido em 02.01.1983", "Cidade Bostan não pertence a FED.UNI
 v = ver(falhas=f4)
 assert v[0] == "DETER" and "(e mais 1)" in v[1] and "Passaporte vencido" in passos(v, f4, [])[3], v
 assert ver(falhas=f4[:1])[0] == "RECUSAR"
+s = Sessao(F)                                     # caso real: Nikola Gill nao tem passaporte e o jogo da um papel so para recusar
+r = s.atualizar(abrir("visto_temporario"))
+assert s.temporario and r[0][0].startswith("Sem passaporte"), r
+v = veredito(s, *r, *faltando(s, 0), [])
+assert v[0] == "RECUSAR" and "RAZÃO no visto temporário" in passos(v, *r)[0], v
+s.docs["passaporte"] = {}                         # se o passaporte aparecer depois, a falha some
+s.rostos.ultima = None
+assert not any("Sem passaporte" in x for x in s.atualizar(abrir("visto_temporario"))[0])
+s = Sessao(F)
+s.atualizar(abrir("doc_01"))
+assert not s.temporario
+s.docs = dict(licenca=dict(nacionalidade="KOLECHIA"))
+s.desde = 0
+assert "VISTO TEMPORÁRIO" in faltando(s, 111)[0]
 im = abrir("asilo_vencido")                       # caso real: o vencimento ficou escondido atras de tres falhas de nome
 assert advertencia.ler_papel(abrir("demerito_vencimento"), F)[1] == "Garantia de Asilo: Vencimento inválido(a)"
 f3 = ["Nome fora do registro de digitais: passaporte, vacina ANA. O registro", "Garantia de asilo vencida em 14.12.1982"]
