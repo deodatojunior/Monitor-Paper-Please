@@ -265,7 +265,7 @@ def cabelo_lateral(cena):
 
 def legivel(ap):
     """'CABELOCOMPRIDO' -> 'CABELO COMPRIDO'."""
-    return re.sub(r"^CABELO(COM(?!PRIDO)|CURTO)?(?=.)", lambda m: "CABELO " + (m[1] + " " if m[1] else ""), ap).replace("TESTAA", "TESTA A").strip()
+    return re.sub(r"^CABELO(COM(?!PRIDO)|CURTO)?(?=.)", lambda m: "CABELO " + (m[1] + " " if m[1] else ""), ap).replace("TESTAA", "TESTA A").replace("CHANELA", "CHANEL A").strip()
 
 
 def altura_regua(im):
@@ -402,8 +402,11 @@ class Rostos:
                 t = docs.get(n, {}).get("altura", "").lower().replace("cm", "")
                 if t.isdigit():
                     d = h - int(t)
-                    if d <= -5 or d >= 12:
-                        a.append(f"CONFIRA: ALTURA {t} cm na {rot}, mas a régua dá uns {h} cm com o cabelo. Altura errada dá multa")
+                    if provado:
+                        if d <= -5 or d >= 9:     # caso real: 186 cm no papel, 179 na regua, digitais iguais, aprovado sem multa
+                            a.append(f"A altura não bate ({t} cm na {rot}, régua uns {h} cm), mas as digitais provam que é a pessoa: não recuse por isso")
+                    elif d <= -5 or d >= 12:
+                        a.append(f"CONFIRA: ALTURA {t} cm na {rot}, mas a régua dá uns {h} cm com o cabelo. Peça as digitais: se baterem, aprove; se não, recuse")
                     elif d >= 9:
                         a.append(f"Altura: {t} cm na {rot}, régua uns {h} cm com o cabelo. Confira se é só cabelo ou chapéu")
         if "asilo" in docs:

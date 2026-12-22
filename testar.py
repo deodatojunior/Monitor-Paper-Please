@@ -543,6 +543,19 @@ from comparacao import comparado, cores_rosto
 co = cores_rosto(im)
 assert comparado(abrir("insp_anelado"), F, None, co, dict(licenca=LG)) == {"aparencia"}
 assert comparado(abrir("insp_altura_anelado"), F, None, co, dict(licenca=LG)) == {"altura"}
+im = abrir("altura_digitais_ok")                  # caso real: Vedran Markulj, altura errada e digitais iguais, aprovado sem multa
+s = Sessao(F)
+s.atualizar(im)
+for dedos in ([.99] * 5, [.99, .99, .5, .5, .5], []):
+    s.rostos.alturas, s.rostos.dedos, s.rostos.ultima = [179] * 5, dedos, None
+    av = s.rostos.avisos(s.docs)
+    assert any(x.startswith("CONFIRA: ALTURA 186 cm") for x in av) == (dedos != [.99] * 5), (dedos, av)
+    assert any(x.startswith("A altura não bate (186") for x in av) == (dedos == [.99] * 5), (dedos, av)
+    s.rostos.paginas = s.rostos.paginas or [{}]
+    esperado = "CONFERIR" if not dedos else "APROVAR" if min(dedos) > .9 else "RECUSAR"
+    assert veredito(s, [], av, None, False, [])[0] == esperado, (dedos, veredito(s, [], av, None, False, []))
+from rostos import legivel
+assert legivel("CABELOCHANELANELADO") == "CABELO CHANEL ANELADO" and legivel("CABELOCHANEL") == "CABELO CHANEL"
 im = abrir("asilo_vencido")                       # caso real: o vencimento ficou escondido atras de tres falhas de nome
 assert advertencia.ler_papel(abrir("demerito_vencimento"), F)[1] == "Garantia de Asilo: Vencimento inválido(a)"
 f3 = ["Nome fora do registro de digitais: passaporte, vacina ANA. O registro", "Garantia de asilo vencida em 14.12.1982"]

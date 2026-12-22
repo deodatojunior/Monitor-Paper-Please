@@ -3,7 +3,7 @@ from regras import exigidos
 
 CORES = {"DETER": "#aa2222", "RECUSAR": "#aa2222", "CONFERIR": "#9a6a00", "FALTA LER": "#3a4a66", "APROVAR": "#227744"}
 OLHAR = ("Olhe o rosto", "Altura:")               # so o jogador pode responder
-NEUTRO = ("O jogo confirmou", "Digitais: os 5", "Nome alternativo confirmado", "Revista: igual", "Revista limpa")
+NEUTRO = ("A altura não bate", "O jogo confirmou", "Digitais: os 5", "Nome alternativo confirmado", "Revista: igual", "Revista limpa")
 LICENCA = ("aparencia", "motivo", "estadia", "altura")
 
 
