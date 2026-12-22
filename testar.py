@@ -556,6 +556,17 @@ for dedos in ([.99] * 5, [.99, .99, .5, .5, .5], []):
     assert veredito(s, [], av, None, False, [])[0] == esperado, (dedos, veredito(s, [], av, None, False, []))
 from rostos import legivel
 assert legivel("CABELOCHANELANELADO") == "CABELO CHANEL ANELADO" and legivel("CABELOCHANEL") == "CABELO CHANEL"
+assert "Bostan" in str(ler_tela(abrir("cidade_errada"), F)["passaporte"])      # caso real: Ilkka Savovski, Fed. Unida
+s = Sessao(F)
+r = s.atualizar(abrir("cidade_errada"))
+v = veredito(s, *r, None, False, [])
+assert v == ("DETER", "Cidade Bostan não pertence a FED.UNIDA"), v
+p4 = passos(v, *r)
+assert "cidades do país no livro" in p4[0] and "DETER" in p4[1] and "RECUSADO" in p4[2], p4
+f4 = ["Passaporte vencido em 02.01.1983", "Cidade Bostan não pertence a FED.UNIDA"]
+v = ver(falhas=f4)
+assert v[0] == "DETER" and "(e mais 1)" in v[1] and "Passaporte vencido" in passos(v, f4, [])[3], v
+assert ver(falhas=f4[:1])[0] == "RECUSAR"
 im = abrir("asilo_vencido")                       # caso real: o vencimento ficou escondido atras de tres falhas de nome
 assert advertencia.ler_papel(abrir("demerito_vencimento"), F)[1] == "Garantia de Asilo: Vencimento inválido(a)"
 f3 = ["Nome fora do registro de digitais: passaporte, vacina ANA. O registro", "Garantia de asilo vencida em 14.12.1982"]

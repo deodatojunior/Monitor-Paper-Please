@@ -17,7 +17,7 @@ def curto(t):
 
 def ordenar(falhas):
     """Primeiro o que e certo (data, selo, cidade, numero); por ultimo o nome, que depende de digitais e da minha leitura."""
-    return sorted(falhas, key=lambda x: (not x.startswith(("CONTRABANDO", "Sexo errado")), x.startswith("Nome")))
+    return sorted(falhas, key=lambda x: (not x.startswith("CONTRABANDO"), not x.startswith("Cidade"), not x.startswith("Sexo errado"), x.startswith("Nome")))
 
 
 def veredito(s, falhas, avisos, falta, urgente, cobertos):
@@ -34,7 +34,9 @@ def veredito(s, falhas, avisos, falta, urgente, cobertos):
     # nome diferente sozinho pode ser nome alternativo: so o registro de digitais decide
     certas = [x for x in ordenar(falhas) if not x.startswith("Nome diferente:") or R.get("digitais") == "diferentes"]
     if certas:
-        return "RECUSAR", curto(certas[0]) + (f" (e mais {len(certas) - 1})" if len(certas) > 1 else "")
+        # cidade de outro pais e passaporte falso: apontar libera o DETER (caso real: Ilkka Savovski, detido sem multa)
+        return "DETER" if certas[0].startswith("Cidade") else "RECUSAR", \
+            curto(certas[0]) + (f" (e mais {len(certas) - 1})" if len(certas) > 1 else "")
     if s.rostos.dedos and sum(v < .9 for v in s.rostos.dedos) >= 3:
         return "RECUSAR", "as digitais não batem com o registro"
     if falhas:
@@ -123,11 +125,14 @@ def passos(v, falhas, avisos):
     if not par:
         return []
     l1 = f"1) Inspecione e aponte: {par}"
+    outras = "; ".join(curto(x) for x in graves[1:])
+    outras = [f"Falhas também: {outras}"] if outras else []
+    if v[0] == "DETER" and graves and graves[0].startswith("Cidade"):
+        return [l1, "2) Aperte DETER (o botão aparece depois de apontar)", "   Sem o botão: carimbe a RAZÃO e depois RECUSADO"] + outras
     if v[0] == "DETER" or "PROCURADO" in v[1]:
         return [l1, "2) Se for mesmo, use DETER", "   Sem o botão: carimbe a RAZÃO e depois RECUSADO"]
     if v[0] == "CONFERIR":
         if "FOTO" in par.upper():
             return [l1, "2) Se der OS DADOS CONFEREM, este aviso some sozinho", "3) Se der discrepância, peça as digitais. Sem explicação: RAZÃO e depois RECUSADO"]
         return [l1, "2) Ouça a resposta (digitais, revista ou documento podem explicar)", "3) Sem explicação: carimbe a RAZÃO e depois RECUSADO"]
-    outras = "; ".join(curto(x) for x in graves[1:])
-    return [l1, "2) Carimbe a RAZÃO", "3) Carimbe RECUSADO"] + ([f"Falhas também: {outras}"] if outras else [])
+    return [l1, "2) Carimbe a RAZÃO", "3) Carimbe RECUSADO"] + outras
