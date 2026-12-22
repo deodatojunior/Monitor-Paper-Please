@@ -1,0 +1,81 @@
+{
+ "monitor": [
+  "APROVAR: tudo confere, se o rosto combinar com SEXO M",
+  "Olhe o rosto: passaporte diz SEXO M (HOMEM)  •  O jogo confirmou que confere: aparência",
+  "Lidos: passaporte, licenca, vacina"
+ ],
+ "veredito": [
+  "APROVAR",
+  "tudo confere, se o rosto combinar com SEXO M"
+ ],
+ "resultado": [
+  [],
+  [
+   "Olhe o rosto: passaporte diz SEXO M (HOMEM)",
+   "O jogo confirmou que confere: aparência"
+  ]
+ ],
+ "docs": {
+  "passaporte": {
+   "pais": "OBRISTÃO",
+   "nome": "Eisemann,Nikolas",
+   "nascimento": "18.03.1950",
+   "sexo": "M",
+   "cidade": "Skal",
+   "validade": "19.05.1983",
+   "numero": "UFU2V-4BPTQ"
+  },
+  "licenca": {
+   "selo": "valido",
+   "nome": "NIKOLASEISEMANN",
+   "nacionalidade": "OBRISTÃO",
+   "numero": "UFU2V-4BPTQ",
+   "motivo": "VISITA",
+   "estadia": "14DIAS",
+   "altura": "175cm",
+   "peso": "78kg",
+   "aparencia": "CALVO",
+   "validade": "15.01.1983"
+  },
+  "vacina": {
+   "nome": "NIKOLASEISEMANN",
+   "numero": "UFU2V-4BPTQ",
+   "data1": "04.07.81",
+   "vacina1": "TÉTANO",
+   "data2": "05.07.81",
+   "vacina2": "PÓLIO",
+   "data3": "",
+   "vacina3": ""
+  }
+ },
+ "entrevista": [
+  "Visitarparentes.",
+  "Ficareiduassemanas."
+ ],
+ "foto": 0.7,
+ "revista": null,
+ "alturas": [
+  175,
+  173,
+  172,
+  172,
+  172,
+  175,
+  175,
+  175,
+  175,
+  175
+ ],
+ "procurados": {
+  "rosto": [
+   0.04,
+   0.07,
+   -0.02
+  ],
+  "foto": [
+   0.28,
+   0.08,
+   0.16
+  ]
+ }
+}

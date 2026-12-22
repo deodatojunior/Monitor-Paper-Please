@@ -3,7 +3,7 @@ Na inspecao tudo escurece, menos os dois itens escolhidos: quem mantem a cor ori
 import os
 from PIL import Image
 from .caminhos import RECURSOS
-from .documentos import DOCS, achar
+from .documentos import DOCS, P_PASS, achar
 from .digitais import REGISTRO
 from .leitor import TINTA, ler
 from .rostos import CABINE, FUNDO, bin_foto
@@ -82,7 +82,8 @@ def comparado(im, fonte, foto, cores, docs):
         # altura e aparencia so se comparam com a pessoa; motivo e estadia, com o audio
         if t and L.get(n) == t:
             out.add(n)
-    if rosto and campo_claro(im, TINTA, "misto", fonte) in ("M", "F"):
+    # em Obristao a letra e clara, da cor do papel dos outros passaportes
+    if rosto and any(campo_claro(im, t, "misto", fonte) in ("M", "F") for t in (TINTA, P_PASS)):
         out.add("sexo")
     return out
 

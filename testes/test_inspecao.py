@@ -74,3 +74,13 @@ for r in ({}, dict(nome="zefranniakolya", alt="zefranniakolyi", digitais="difere
     assert not [x for x in verificar(s.docs, None, "")[0] if x.startswith("Nome")]          # continua depois da inspecao
 s.docs["visto"] = dict(nome="OUTRAPESSOA")                                       # outro nome continua sendo falha
 assert [x for x in verificar(s.docs, None, "")[0] if x.startswith("Nome")]
+
+im = abrir("insp_sexo_obristao")                  # caso real: Nikolas Eisemann, letra clara no passaporte de Obristao
+rosto = {c for n, c in im.crop((30, 108, 150, 207)).getcolors(20000) if n > 30}
+assert comparado(im, F, None, rosto, {}) == {"sexo"}, comparado(im, F, None, rosto, {})
+s = Sessao(F)
+s.docs, s.cores = dict(passaporte=dict(sexo="M")), rosto
+s.res = [], ["Olhe o rosto: passaporte diz SEXO M (HOMEM)"]
+assert s.atualizar(im) == ([], ["O jogo confirmou que confere: sexo"])
+for n in ("insp_foto", "insp_conferem", "insp_anelado", "insp_altura_anelado", "insp_registro", "insp_esclarecida"):    # nao inventa sexo nas outras
+    assert "sexo" not in comparado(abrir(n), F, None, cores_rosto(abrir(n)), {}), n
