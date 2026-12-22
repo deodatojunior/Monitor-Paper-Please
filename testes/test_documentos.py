@@ -135,3 +135,7 @@ assert not any("Letras" in x for x in verificar(t, None, "")[1])
 im = abrir("rep_02")
 assert rodar(im) == (["Cartão sem vacina contra pólio"], []), rodar(im)
 assert "licenca/nome" in cobertos(ler_tela(im, F))
+
+im = abrir("perna_y_data")                        # caso real: Natanya Winchova, a perna do y entrava na data e o M do numero era cortado
+p = ler_tela(im, F)["passaporte"]
+assert (p["nascimento"], p["numero"]) == ("23.10.1933", "MC6M2-TUNPW") and rodar(im) == ([], []), (p, rodar(im))

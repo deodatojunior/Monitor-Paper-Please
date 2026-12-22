@@ -44,7 +44,7 @@ def cabelo_lateral(cena):
 
 def legivel(ap):
     """'CABELOCOMPRIDO' -> 'CABELO COMPRIDO'."""
-    return re.sub(r"^CABELO(COM(?!PRIDO)|CURTO)?(?=.)", lambda m: "CABELO " + (m[1] + " " if m[1] else ""), ap).replace("TESTAA", "TESTA A").replace("CHANELA", "CHANEL A").replace("CABEÇA", "CABEÇA ").strip()
+    return re.sub(r"^CABELO(COM(?!PRIDO)|CURTO)?(?=.)", lambda m: "CABELO " + (m[1] + " " if m[1] else ""), ap).replace("TESTAA", "TESTA A").replace("CHANELA", "CHANEL A").replace("CABEÇA", "CABEÇA ").replace("DOPESO", " DO PESO").strip()
 
 
 def altura_regua(im):

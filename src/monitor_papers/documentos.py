@@ -11,7 +11,7 @@ P_PASS, P_VAC, P_ID = (237, 224, 216), (234, 223, 128), (217, 189, 247)
 # marca: posicao de referencia. campo: caixa na captura de referencia
 DOCS = {
     "passaporte": dict(ref=(384, 220), tinta=TINTA, tipo="misto", papel={P_PASS}, campos={
-        "nascimento": (401, 219, 459, 227),
+        "nascimento": (401, 220, 459, 227),      # 219 pega a perna do y do nome
         "sexo": (401, 227, 459, 235), "cidade": (401, 235, 460, 244),
         "validade": (401, 244, 459, 251)}),
     "visto": dict(ref=(388, 203), tinta=(137, 106, 103), tipo="caps", papel={(233, 199, 211)}, campos={
@@ -38,13 +38,13 @@ DOCS = {
 # nome e numero mudam de lugar conforme o pais; posicoes relativas ao passaporte de referencia
 PAISES = {
     "ARSTOTZKA": dict(marca=(409, 254), campos={
-        "nome": (341, 208, 459, 219), "numero": (341, 268, 402, 277, "caps")}),
+        "nome": (341, 208, 459, 219), "numero": (341, 268, 405, 277, "caps")}),
     "REPUBLIA": dict(marca=(384, 258), campos={
         "nome": (382, 207, 500, 217), "numero": (428, 269, 502, 277, "caps")}),
     "KOLECHIA": dict(marca=(393, 199), campos={
-        "nome": (339, 210, 459, 220), "numero": (395, 260, 459, 268, "caps")}),
+        "nome": (339, 210, 459, 220), "numero": (387, 260, 459, 268, "caps")}),
     "FED.UNIDA": dict(marca=(363, 201), campos={
-        "nome": (339, 212, 459, 220), "numero": (400, 261, 459, 269, "caps")}),
+        "nome": (339, 212, 459, 220), "numero": (392, 261, 459, 269, "caps")}),
 }
 CINZA = (162, 148, 144)
 T_DIP = (122, 128, 141)
@@ -52,10 +52,10 @@ T_DIP = (122, 128, 141)
 CANTOS = {
     "impor": dict(doc="passaporte", pais="IMPOR", tam=(130, 162), tinta=TINTA, papel={P_PASS, CINZA}, tipo="misto", campos={
         "nome": (6, 84, 120, 94), "nascimento": (68, 96, 118, 103), "sexo": (68, 105, 118, 111),
-        "cidade": (68, 112, 118, 121), "validade": (68, 121, 118, 127), "numero": (60, 145, 121, 152, "caps")}),
+        "cidade": (68, 112, 118, 121), "validade": (68, 121, 118, 127), "numero": (54, 145, 121, 152, "caps")}),
     "obristao": dict(doc="passaporte", pais="OBRISTÃO", tam=(130, 162), tinta=P_PASS, papel={CINZA}, tipo="misto", campos={
         "nome": (6, 97, 126, 106, "misto", TINTA, {P_PASS}), "nascimento": (26, 110, 80, 117), "sexo": (26, 119, 80, 125),
-        "cidade": (26, 126, 80, 135), "validade": (26, 135, 80, 142), "numero": (8, 147, 70, 154, "caps")}),
+        "cidade": (26, 126, 80, 135), "validade": (26, 135, 80, 142), "numero": (8, 147, 76, 154, "caps")}),
     "antegria": dict(doc="passaporte", pais="ANTEGRIA", tam=(130, 162), tinta=TINTA, papel={P_PASS, CINZA}, tipo="misto", campos={
         "nascimento": (25, 99, 80, 107), "sexo": (25, 109, 80, 116), "cidade": (25, 117, 80, 126),
         "validade": (25, 127, 80, 135), "nome": (6, 137, 126, 147), "numero": (58, 148, 127, 156, "caps")}),
