@@ -7,7 +7,7 @@ NEUTRO = ("A altura não bate", "O jogo confirmou", "Digitais: os 5", "Nome alte
 LICENCA = ("aparencia", "motivo", "estadia", "altura")
 
 
-FALSO = ("Cidade", "Distrito inexistente", "Número diferente")               # apontar libera o botao DETER (confirmado no jogo)
+FALSO = ("Cidade", "Distrito inexistente", "Número diferente", "Selo falso")               # apontar libera o botao DETER (confirmado no jogo)
 BOTAO = "o jogo confirmou a discrepância e liberou o botão"
 
 

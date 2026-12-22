@@ -604,6 +604,12 @@ assert s.pode_deter and v[0] == "DETER" and "FJSVW-7S559" in v[1] and "aperte DE
 s.pode_deter = False
 v = veredito(s, *r, None, False, [])
 assert v[0] == "DETER" and "número em passaporte" in passos(v, *r)[0], v
+s = Sessao(F)                                     # primeiro selo falso real: Nita Parmar, quadrado com M.D.A
+r = s.atualizar(abrir("selo_falso"))
+assert s.pode_deter and len(r[0]) == 1 and r[0][0].startswith("Selo falso: licença"), r
+s.pode_deter = False
+v = veredito(s, *r, None, False, [])
+assert v == ("DETER", "Selo falso: licença") and "selos válidos no livro" in passos(v, *r)[0], v
 im = abrir("asilo_vencido")                       # caso real: o vencimento ficou escondido atras de tres falhas de nome
 assert advertencia.ler_papel(abrir("demerito_vencimento"), F)[1] == "Garantia de Asilo: Vencimento inválido(a)"
 f3 = ["Nome fora do registro de digitais: passaporte, vacina ANA. O registro", "Garantia de asilo vencida em 14.12.1982"]
