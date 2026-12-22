@@ -1,6 +1,6 @@
 """Modo de inspecao: OS DADOS CONFEREM."""
 from apoio import *
-from monitor_papers.comparacao import comparado, conferem, cores_rosto, esclarecida, nome_registro, resolvido
+from monitor_papers.comparacao import comparado, conferem, cores_rosto, detectada, esclarecida, nome_registro, resolvido
 
 assert "J" in "".join(F["misto"].values()).upper()
 im, hb = abrir("insp_foto"), abrir("insp_conferem")
@@ -84,3 +84,13 @@ s.res = [], ["Olhe o rosto: passaporte diz SEXO M (HOMEM)"]
 assert s.atualizar(im) == ([], ["O jogo confirmou que confere: sexo"])
 for n in ("insp_foto", "insp_conferem", "insp_anelado", "insp_altura_anelado", "insp_registro", "insp_esclarecida"):    # nao inventa sexo nas outras
     assert "sexo" not in comparado(abrir(n), F, None, cores_rosto(abrir(n)), {}), n
+
+im = abrir("insp_detectada")                      # caso real: Arbo'Ja, 154 cm na licenca e uns 170 na regua
+assert detectada(im) and not conferem(im) and not esclarecida(im)
+for n in ("insp_foto", "insp_conferem", "insp_anelado", "insp_registro", "insp_esclarecida", "insp_sexo_obristao", "doc_03", "doc_01"):
+    assert not detectada(abrir(n)), n
+s = Sessao(F)
+s.docs, s.res = dict(passaporte={}), ([], ["CONFIRA: ALTURA 154 cm na licença"])
+assert s.atualizar(im) == ([], ["CONFIRA: ALTURA 154 cm na licença"]) and s.detectada and s.conferido == set()
+s.atualizar(abrir("insp_foto"))
+assert not s.detectada

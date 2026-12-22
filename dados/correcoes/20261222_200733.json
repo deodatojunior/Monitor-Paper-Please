@@ -1,0 +1,100 @@
+{
+ "monitor": [
+  "CONFERIR: ALTURA 154 cm na licença, mas a régua dá uns 170 cm",
+  "com o cabelo",
+  "1) Inspecione e aponte: altura no documento + a pessoa na régua",
+  "2) Ouça a resposta (digitais, revista ou documento podem explicar)",
+  "3) Sem explicação: carimbe a RAZÃO e depois RECUSADO",
+  "CONFIRA: ALTURA 154 cm na licença, mas a régua dá uns 170 cm com o cabelo. Peça as digitais: se baterem, aprove; se não,",
+  "recuse  •  Letras ainda não aprendidas: vacina/nome (ARBO?JAOLIVEIRA?VA), passaporte/nome (Oliveira?Va,Arbo?Ja),",
+  "licenca/nome (ARBO?JAOLIVEIRA?VA)  •  Olhe o rosto: passaporte diz SEXO F (MULHER)  •  Olhe o rosto: a licença diz",
+  "CABELO LISO. Se não bater, peça as digitais  •  Lidos: vacina, passaporte, licenca"
+ ],
+ "veredito": [
+  "CONFERIR",
+  "ALTURA 154 cm na licença, mas a régua dá uns 170 cm com o cabelo"
+ ],
+ "resultado": [
+  [],
+  [
+   "Letras ainda não aprendidas: vacina/nome (ARBO?JAOLIVEIRA?VA), passaporte/nome (Oliveira?Va,Arbo?Ja), licenca/nome (ARBO?JAOLIVEIRA?VA)",
+   "CONFIRA: ALTURA 154 cm na licença, mas a régua dá uns 170 cm com o cabelo. Peça as digitais: se baterem, aprove; se não, recuse",
+   "Olhe o rosto: passaporte diz SEXO F (MULHER)",
+   "Olhe o rosto: a licença diz CABELO LISO. Se não bater, peça as digitais"
+  ]
+ ],
+ "docs": {
+  "vacina": {
+   "nome": "ARBO?JAOLIVEIRA?VA",
+   "numero": "6CAKH-C75SX",
+   "data1": "21.01.81",
+   "vacina1": "SARAMPO",
+   "data2": "22.01.81",
+   "vacina2": "PÓLIO",
+   "data3": "24.01.81",
+   "vacina3": "TUBERC."
+  },
+  "passaporte": {
+   "pais": "OBRISTÃO",
+   "nome": "Oliveira?Va,Arbo?Ja",
+   "nascimento": "23.04.1959",
+   "sexo": "F",
+   "cidade": "Mergerous",
+   "validade": "05.06.1984",
+   "numero": "6CAKH-C75SX"
+  },
+  "licenca": {
+   "selo": "valido",
+   "nome": "ARBO?JAOLIVEIRA?VA",
+   "nacionalidade": "OBRISTÃO",
+   "numero": "6CAKH-C75SX",
+   "motivo": "VISITA",
+   "estadia": "3MESES",
+   "altura": "154cm",
+   "peso": "59kg",
+   "aparencia": "CABELOLISO",
+   "validade": "26.01.1983"
+  }
+ },
+ "entrevista": [
+  "Sóvisitar.",
+  "Vouficardozesemanas."
+ ],
+ "foto": 0.87,
+ "revista": null,
+ "alturas": [
+  170,
+  169,
+  169,
+  171,
+  172,
+  172,
+  172,
+  170,
+  169,
+  169,
+  169,
+  170,
+  172,
+  172,
+  170,
+  169,
+  169,
+  169,
+  171,
+  172,
+  172
+ ],
+ "procurados": {
+  "rosto": [
+   0.3,
+   0.28,
+   0.36
+  ],
+  "foto": [
+   0.49,
+   0.18,
+   0.48
+  ]
+ }
+}

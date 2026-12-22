@@ -1,7 +1,7 @@
 """O que se sabe da pessoa que esta na cabine."""
 import difflib
 from . import advertencia
-from .comparacao import comparado, cores_rosto, nome_registro, nomes_esclarecidos, resolvido
+from .comparacao import comparado, cores_rosto, detectada, nome_registro, nomes_esclarecidos, resolvido
 from .digitais import ler_registro
 from .documentos import M_DETER, M_TEMPORARIO, achar, balanca, inspecao, ler_tela, relogio
 from .entrevista import Entrevista
@@ -21,6 +21,7 @@ class Sessao:
         self.vazia, self.ult = 0, None           # quadros seguidos sem ninguem; ultimo quadro visto
         self.papel, self.veredito = advertencia.Papel(), None
         self.temporario = self.pode_deter = False
+        self.detectada = False                   # o jogo mostra DISCREPANCIA DETECTADA agora
         self.corpos = []                         # corpos desconhecidos ja guardados
         self.conferido, self.cores = set(), set()      # o que o jogo confirmou; cores do rosto na luz normal
         self.guardar = False                     # o monitor liga; os testes nao gravam
@@ -70,6 +71,7 @@ class Sessao:
 
     def atualizar(self, im):
         """(falhas, avisos), ou None se nao ha ninguem na cabine."""
+        self.detectada = inspecao(im) and detectada(im)
         if inspecao(im):
             self.conferido |= comparado(im, self.fonte, self.rostos.foto, self.cores, self.docs)
             n = nome_registro(im, self.fonte)

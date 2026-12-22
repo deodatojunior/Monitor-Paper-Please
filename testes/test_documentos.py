@@ -140,3 +140,9 @@ im = abrir("perna_y_data")                        # caso real: Natanya Winchova,
 p = ler_tela(im, F)["passaporte"]
 assert (p["nascimento"], p["numero"]) == ("23.10.1933", "MC6M2-TUNPW") and rodar(im) == ([], []), (p, rodar(im))
 assert ler_tela(abrir("sint_visto_cedilha"), F)["visto"]["ramo"] == "ÇPERARIADO"      # caso real: visto de ADMINISTRAÇÃO
+
+s = Sessao(F)                                     # caso real: apostrofo em Arbo'Ja Oliveira'Va; licenca diz 154 cm e a regua uns 171
+for n in ("apostrofo_vacina", "apostrofo_passaporte", "apostrofo_licenca"):
+    r = s.atualizar(abrir(n))
+assert s.docs["passaporte"]["nome"] == "Oliveira'Va,Arbo'Ja" and s.docs["vacina"]["nome"] == s.docs["licenca"]["nome"] == "ARBO'JAOLIVEIRA'VA", s.docs
+assert r[0] == [] and not any("Letras" in x for x in r[1]) and any(x.startswith("CONFIRA: ALTURA 154 cm") for x in r[1]), r

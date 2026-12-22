@@ -1,0 +1,69 @@
+{
+ "monitor": [
+  "FALTA LER: ainda falta abrir: LICENÇA DE ENTRADA; Letras",
+  "ainda não aprendidas: vacina/nome (ARBO?JAOLIVEIRA?VA),...",
+  "Ainda falta abrir: LICENÇA DE ENTRADA  •  Letras ainda não aprendidas: vacina/nome",
+  "(ARBO?JAOLIVEIRA?VA), passaporte/nome (Oliveira?Va,Arbo?Ja)  •  Olhe o rosto: passaporte diz",
+  "SEXO F (MULHER)",
+  "Lidos: vacina, passaporte"
+ ],
+ "veredito": [
+  "FALTA LER",
+  "ainda falta abrir: LICENÇA DE ENTRADA; Letras ainda não aprendidas: vacina/nome (ARBO?JAOLIVEIRA?VA), passaporte/nome (Oliveira?Va,Arbo?Ja)"
+ ],
+ "resultado": [
+  [],
+  [
+   "Letras ainda não aprendidas: vacina/nome (ARBO?JAOLIVEIRA?VA), passaporte/nome (Oliveira?Va,Arbo?Ja)",
+   "Olhe o rosto: passaporte diz SEXO F (MULHER)"
+  ]
+ ],
+ "docs": {
+  "vacina": {
+   "nome": "ARBO?JAOLIVEIRA?VA",
+   "numero": "6CAKH-C75SX",
+   "data1": "21.01.81",
+   "vacina1": "SARAMPO",
+   "data2": "22.01.81",
+   "vacina2": "PÓLIO",
+   "data3": "24.01.81",
+   "vacina3": "TUBERC."
+  },
+  "passaporte": {
+   "pais": "OBRISTÃO",
+   "nome": "Oliveira?Va,Arbo?Ja",
+   "nascimento": "23.04.1959",
+   "sexo": "F",
+   "cidade": "Mergerous",
+   "validade": "05.06.1984",
+   "numero": "6CAKH-C75SX"
+  }
+ },
+ "entrevista": [
+  "Sóvisitar.",
+  "Vouficardozesemanas."
+ ],
+ "foto": 0.84,
+ "revista": null,
+ "alturas": [
+  171,
+  169,
+  170,
+  172,
+  172,
+  172,
+  170
+ ],
+ "procurados": {
+  "rosto": [
+   0.3,
+   0.28,
+   0.36
+  ],
+  "foto": [
+   0.49,
+   0.18,
+   0.48
+  ]
+ }
+}

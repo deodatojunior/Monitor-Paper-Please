@@ -118,6 +118,12 @@ def apontar(t):
     return next((p for c, p in PARES if t.startswith(c)), None)
 
 
+# depois de DISCREPANCIA DETECTADA, quando o caso ainda pode ter explicacao
+QUESTIONE = ["1) O jogo confirmou a discrepância: clique em QUESTIONAR, no interfone",
+             "2) Ouça a resposta. Se aparecer a opção de digitais ou de revista, use",
+             "3) Digitais iguais ou revista limpa: não recuse por isso. Sem explicação: RAZÃO e depois RECUSADO"]
+
+
 def passos(v, falhas, avisos, botao=False):
     """Linhas com a ordem certa. O jogo so aceita bem a recusa depois de achar o motivo e carimbar a razao."""
     if not v or v[0] not in ("RECUSAR", "CONFERIR", "DETER"):

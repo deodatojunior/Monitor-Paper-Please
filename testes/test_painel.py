@@ -18,3 +18,6 @@ falta = "FALHA: FALTA LICENÇA DE ENTRADA (diplomata usa autorização; asilo us
 x = montar(("CONFERIR", "falta documento"), [], [], [], falta, True, ["vacina"], [])
 assert x[0] == "CONFERIR: falta licença de entrada" and x[1].count("\n") == 2 and "Só recuse" in x[1], x
 assert caber(["a" * 40 + " b"] * 30, 60, 3).endswith("aviso(s)") and caber([], 60, 3) == ""
+from monitor_papers.veredito import QUESTIONE
+x = montar(("CONFERIR", "ALTURA 154 cm na licença, mas a régua dá uns 170 cm com o cabelo"), QUESTIONE, [], a, None, False, ["licenca"], [])
+assert cabe(x[1], CH_T, L_T) and x[1].count(")") >= 3 and "QUESTIONAR" in x[1] and "RECUSADO" in x[1], x

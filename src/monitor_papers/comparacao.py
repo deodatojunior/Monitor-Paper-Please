@@ -16,7 +16,7 @@ def _modelo(nome):
     return [bytes(1 if v > 127 else 0 for v in m.crop((0, y, m.width, y + 1)).get_flattened_data()) for y in range(m.height)]
 
 
-CONFEREM, ESCLARECIDA = _modelo("conferem"), _modelo("esclarecida")
+CONFEREM, ESCLARECIDA, DETECTADA = _modelo("conferem"), _modelo("esclarecida"), _modelo("detectada")
 
 
 def _diz(im, modelo):
@@ -37,6 +37,11 @@ def conferem(im):
 def esclarecida(im):
     """DISCREPANCIA ESCLARECIDA: os dois itens sao diferentes, mas o jogo aceitou a explicacao."""
     return _diz(im, ESCLARECIDA)
+
+
+def detectada(im):
+    """DISCREPANCIA DETECTADA: o jogo concorda que ha algo errado e libera o botao QUESTIONAR."""
+    return _diz(im, DETECTADA)
 
 
 def cores_rosto(im):

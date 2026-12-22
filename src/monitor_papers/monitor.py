@@ -9,7 +9,7 @@ from .painel import CH_T, CH_V, L_T, L_V, Painel, caber, montar
 from .pendencias import cobertos, faltando
 from .regras import REVISTAR
 from .sessao import Sessao
-from .veredito import passos, veredito
+from .veredito import QUESTIONE, passos, veredito
 
 ATENCAO = (REVISTAR, "CONFIRA")     # avisos que deixam a janela amarela
 
@@ -66,7 +66,8 @@ def main(segundos=None):
                     if not inspecao(im) or s.conferido or {"confirmado", "esclarecidos"} & s.docs.get("registro", {}).keys():
                         s.veredito = veredito(s, falhas, avisos, falta, urgente, cob)
                     atencao = any(x.startswith(ATENCAO) for x in avisos)
-                    textos = montar(s.veredito, passos(s.veredito, falhas, avisos, s.pode_deter), falhas, avisos, falta, urgente,
+                    pergunte = s.detectada and s.veredito and s.veredito[0] == "CONFERIR"
+                    textos = montar(s.veredito, QUESTIONE if pergunte else passos(s.veredito, falhas, avisos, s.pode_deter), falhas, avisos, falta, urgente,
                                     [n for n in s.docs if n != "registro"], cob)
                     t.mostrar(*textos, s.veredito[0] if s.veredito else None,
                               "#ff9988" if falhas or urgente else "#ffcc66" if atencao else "#eeeeee")
