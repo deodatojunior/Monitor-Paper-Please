@@ -6,6 +6,8 @@ build-backend = "setuptools.build_meta"
 name = "monitor-papers"
 description = "Painel que lê os documentos do Papers, Please na tela e aponta as falhas enquanto você joga"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
 dependencies = ["pillow>=11"]
 dynamic = ["version"]

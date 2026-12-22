@@ -163,6 +163,10 @@ Para ensinar uma letra nova, acrescente a tela em `testes/telas/capturas/` e o t
 
 Aperte **F9** com o erro na tela e abra uma [issue](https://github.com/deodatojunior/Monitor-Paper-Please/issues) com a imagem criada em `dados/correcoes/` e o que o jogo respondeu.
 
+## Licença
+
+O código está sob a [licença MIT](LICENSE): pode usar, modificar e compartilhar, mantendo o aviso de autoria. Ela **não vale para as imagens do jogo** usadas nos testes e no reconhecimento, que pertencem ao criador do jogo.
+
 ---
 
 <sub>Projeto de fã, sem vínculo com o criador do jogo. <b>Papers, Please</b> e suas imagens pertencem a Lucas Pope / 3909 LLC. É preciso ter o jogo para usar o monitor.</sub>
