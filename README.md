@@ -134,14 +134,17 @@ Monitor-Paper-Please/
 ├── pyproject.toml           configuração e dependências
 ├── src/monitor_papers/      o monitor
 │   ├── monitor.py           ciclo principal
+│   ├── sessao.py            o que se sabe da pessoa na cabine
 │   ├── painel.py            painel sobre o jogo
 │   ├── captura.py           foto da janela do jogo
 │   ├── leitor.py            leitura das letras
 │   ├── documentos.py        posição dos campos em cada documento
 │   ├── regras.py            regras do livro
 │   ├── veredito.py          decisão e passos
-│   ├── selos.py, rostos.py, digitais.py, nomes.py
-│   ├── entrevista.py, comparacao.py, advertencia.py
+│   ├── pessoa.py, avisos_pessoa.py             medidas da pessoa e o que elas dizem
+│   ├── rostos.py, procurados.py, aparencia.py, revista.py, digitais.py
+│   ├── selos.py, nomes.py, entrevista.py, comparacao.py, advertencia.py
+│   ├── pendencias.py, gravacao.py              o que falta ler e o que fica gravado
 │   └── recursos/            letras e marcas que ele reconhece
 ├── testes/                  testes e telas reais de partidas
 ├── ferramentas/             aprender letras novas e gravar partidas
@@ -155,7 +158,7 @@ Monitor-Paper-Please/
 python testes/testar.py
 ```
 
-Deve terminar com `TODOS OS TESTES PASSARAM`. Eles também rodam sozinhos no GitHub a cada envio.
+Deve terminar com `TODOS OS TESTES PASSARAM`. Cada assunto tem o seu arquivo e pode rodar sozinho: `python testes/testar.py rostos`. Eles também rodam sozinhos no GitHub a cada envio.
 
 Para ensinar uma letra nova, acrescente a tela em `testes/telas/capturas/` e o texto certo em `ferramentas/treinar.py`, e rode `python ferramentas/treinar.py`.
 

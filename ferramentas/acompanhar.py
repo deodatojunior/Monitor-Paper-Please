@@ -5,7 +5,7 @@ from pastas import PARTIDAS
 from monitor_papers.captura import MESA, dif, nativo
 from monitor_papers.documentos import inspecao
 from monitor_papers.leitor import carregar
-from monitor_papers.monitor import Sessao
+from monitor_papers.sessao import Sessao
 
 
 def main(maximo, minutos):
